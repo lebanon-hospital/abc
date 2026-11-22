@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { ArrowUpRight, MapPin, Phone, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { getSiteSettings, waLink } from '@/lib/site-settings'
 import { ContactForm } from '../components/contact/contact-form'
 import { ContactInfo } from '../components/contact/contact-info'
 import { FaqAccordion, type FaqItem } from '../components/faq-accordion'
@@ -37,7 +37,7 @@ export default async function ContactPage({
 }) {
   const { locale } = await params
   const t = await getDictionary(locale)
-  const faqs = await getFaqs(locale)
+  const [faqs, { general: site }] = await Promise.all([getFaqs(locale), getSiteSettings()])
 
   const mapEmbed =
     'https://maps.google.com/maps?q=30.053688,31.20023&z=15&output=embed&hl=' + locale
@@ -56,7 +56,7 @@ export default async function ContactPage({
           </div>
           <div className="contact-quick-links">
             <a href={`tel:${site.hotline}`}><Phone size={22} /><span><small>{ar ? 'اتصل بنا' : 'Give us a call'}</small><strong dir="ltr">{site.hotline}</strong></span><ArrowUpRight className="contact-link-arrow" size={20} /></a>
-            <a href={`https://wa.me/${site.whatsapp.replace('+', '')}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={22} /><span><small>{ar ? 'تواصل عبر واتساب' : 'Message our team'}</small><strong>{ar ? 'واتساب' : 'WhatsApp'}</strong></span><ArrowUpRight className="contact-link-arrow" size={20} /></a>
+            <a href={waLink(site.whatsapp)} target="_blank" rel="noopener noreferrer"><MessageCircle size={22} /><span><small>{ar ? 'تواصل عبر واتساب' : 'Message our team'}</small><strong>{ar ? 'واتساب' : 'WhatsApp'}</strong></span><ArrowUpRight className="contact-link-arrow" size={20} /></a>
             <a href="#location"><MapPin size={22} /><span><small>{ar ? 'خطط لزيارتك' : 'Find your way here'}</small><strong>{ar ? 'المهندسين، الجيزة' : 'Mohandeseen, Giza'}</strong></span><ArrowUpRight className="contact-link-arrow" size={20} /></a>
           </div>
         </div>

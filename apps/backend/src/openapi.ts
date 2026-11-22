@@ -18,6 +18,7 @@ import content from './content/routes'
 import posts from './posts/routes'
 import postCategories from './post-categories/routes'
 import hero from './hero/routes'
+import siteSettings from './site-settings/routes'
 
 export const app = new OpenAPIHono({ defaultHook: validationHook })
 
@@ -43,6 +44,7 @@ app.route('/content', content)
 app.route('/posts', posts)
 app.route('/post-categories', postCategories)
 app.route('/hero-slides', hero)
+app.route('/site-settings', siteSettings)
 
 export const openApiDocument = {
   openapi: '3.1.0',

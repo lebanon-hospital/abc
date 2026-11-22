@@ -9,17 +9,19 @@ import {
   FaYoutube,
 } from 'react-icons/fa6'
 import type { Dictionary, Locale } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { waLink } from '@/lib/site-settings'
+import { useSite } from '../site-context'
 
-const socials = [
+
+/** Side column under the contact form: email, location, socials. */
+export function ContactInfo({ locale, t }: { locale: Locale; t: Dictionary }) {
+  const site = useSite()
+  const socials = [
   { href: site.social.facebook, label: 'Facebook', Icon: FaFacebookF },
   { href: site.social.instagram, label: 'Instagram', Icon: FaInstagram },
   { href: site.social.linkedin, label: 'LinkedIn', Icon: FaLinkedinIn },
   { href: site.social.youtube, label: 'YouTube', Icon: FaYoutube },
-]
-
-/** Side column under the contact form: email, location, socials. */
-export function ContactInfo({ locale, t }: { locale: Locale; t: Dictionary }) {
+  ].filter((s) => s.href)
   return (
     <div className="contact-details">
 
@@ -61,7 +63,7 @@ export function ContactInfo({ locale, t }: { locale: Locale; t: Dictionary }) {
           </a>
         ))}
         <a
-          href={`https://wa.me/${site.whatsapp.replace('+', '')}`}
+          href={waLink(site.whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp"

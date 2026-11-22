@@ -1,0 +1,72 @@
+import { contentFetch } from './content-fetch'
+import { site } from './site'
+
+/**
+ * Dashboard-editable site content (GET /v1/site-settings).
+ * Source of truth for shapes and defaults: apps/backend/src/site-settings/content.ts
+ */
+export type L = { ar: string; en: string }
+export type IconName = 'award' | 'heart-pulse' | 'users' | 'stethoscope' | 'microscope' | 'shield-check' | 'syringe' | 'building-2'
+type Heading = { eyebrow: L; title: L }
+
+export type GeneralSettings = {
+  name: L
+  hotline: string
+  emergency: string
+  phone: string
+  whatsapp: string
+  email: string
+  address: L
+  social: { facebook: string; instagram: string; linkedin: string; youtube: string }
+  seo: { description: L }
+}
+
+export type HomeSettings = {
+  about: Heading & { visible: boolean; body: L; marks: { icon: IconName; label: L }[]; image: string; badge: L }
+  departments: Heading & { visible: boolean; count: number }
+  doctors: Heading & { visible: boolean; count: number }
+}
+
+export type AboutSettings = {
+  hero: { title: L; description: L }
+  story: Heading & { body: L; image: string }
+  accreditation: { visible: boolean; title: L; body: L }
+  milestones: Heading & { visible: boolean; items: { year: string; image: string; title: L; body: L }[] }
+  facilities: Heading & { visible: boolean; items: { icon: IconName; text: L }[] }
+  cta: { visible: boolean; title: L; body: L }
+}
+
+export type SiteSettings = { general: GeneralSettings; home: HomeSettings | null; about: AboutSettings | null }
+
+/** Used only when the API is unreachable (e.g. a build without network). */
+const fallbackGeneral: GeneralSettings = {
+  ...site,
+  name: { ...site.name },
+  address: { ...site.address },
+  social: { ...site.social },
+  seo: { description: { ar: '', en: '' } },
+}
+
+/** Fetched per request and deduped by Next; refreshed at most every 60s. */
+export async function getSiteSettings(): Promise<SiteSettings> {
+  try {
+    const res = await contentFetch(`${process.env.API_URL ?? 'http://localhost:3000/v1'}/site-settings`, {
+      next: { revalidate: 60, tags: ['site-settings'] },
+    })
+    if (!res.ok) throw new Error(String(res.status))
+    const body = (await res.json()) as { data: { general: GeneralSettings; home: HomeSettings; about: AboutSettings } }
+    return body.data
+  } catch {
+    return { general: fallbackGeneral, home: null, about: null }
+  }
+}
+
+/** `wa.me` wants digits only. */
+export function waLink(number: string) {
+  return `https://wa.me/${number.replace(/[^0-9]/g, '')}`
+}
+
+/** Split a multi-paragraph textarea value on blank lines. */
+export function paragraphs(text: string) {
+  return text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+}

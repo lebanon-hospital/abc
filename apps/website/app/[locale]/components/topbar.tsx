@@ -5,7 +5,7 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from 'react-icons/f
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { locales, type Dictionary, type Locale } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { useSite } from './site-context'
 import {
   DropdownMenu,
   DropdownMenuCheck,
@@ -16,14 +16,15 @@ import {
 } from './ui/dropdown-menu'
 import { SearchModal } from './search-modal'
 
-const socials = [
+
+export function Topbar({ locale, t }: { locale: Locale; t: Dictionary }) {
+  const site = useSite()
+  const socials = [
   { href: site.social.facebook, label: 'Facebook', Icon: FaFacebookF },
   { href: site.social.instagram, label: 'Instagram', Icon: FaInstagram },
   { href: site.social.linkedin, label: 'LinkedIn', Icon: FaLinkedinIn },
   { href: site.social.youtube, label: 'YouTube', Icon: FaYoutube },
-]
-
-export function Topbar({ locale, t }: { locale: Locale; t: Dictionary }) {
+  ].filter((s) => s.href)
   const [searchOpen, setSearchOpen] = useState(false)
   const pathname = usePathname()
 

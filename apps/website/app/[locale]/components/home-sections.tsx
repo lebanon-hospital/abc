@@ -1,9 +1,10 @@
 import { BookingButton } from './booking-provider'
 import { contentFetch } from '@/lib/content-fetch'
 import Link from 'next/link'
-import { ArrowUpRight, Award, HeartPulse, Stethoscope, Users } from 'lucide-react'
+import { ArrowUpRight, Stethoscope } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { getSiteSettings } from '@/lib/site-settings'
+import { SiteIcon } from './site-icon'
 import { DoctorCard } from './directory/doctor-card'
 
 type Dept = { id: string; slug: string; name: string; description: string | null; imageUrl: string | null }
@@ -34,31 +35,29 @@ async function getHomeData(locale: Locale) {
 /** Home page sections: about strip, departments, doctors. Matches the hospital design system. */
 export async function HomeSections({ locale }: { locale: Locale }) {
   const ar = locale === 'ar'
-  const { departments, doctors } = await getHomeData(locale)
-  const featuredDepartments = departments.slice(0, 6)
-  const featuredDoctors = doctors.slice(0, 3)
+  const [{ departments, doctors }, { home }] = await Promise.all([getHomeData(locale), getSiteSettings()])
+  if (!home) return null
+  const pick = (v: { ar: string; en: string }) => (ar ? v.ar : v.en)
+  const { about } = home
+  const featuredDepartments = home.departments.visible ? departments.slice(0, home.departments.count) : []
+  const featuredDoctors = home.doctors.visible ? doctors.slice(0, home.doctors.count) : []
 
   return (
     <>
       {/* About strip */}
+      {about.visible && (
       <section className="hospital-container home-about">
         <div className="home-about-copy" data-aos="fade-up">
-          <p className="hospital-eyebrow">{ar ? 'من نحن' : 'ABOUT ABC HOSPITAL'}</p>
-          <h2>
-            {ar
-              ? 'أول مستشفى مستقل معتمد دوليًا في الجراحات العامة وجراحات السمنة والتجميل في مصر والشرق الأوسط وأفريقيا'
-              : 'The first stand-alone internationally accredited hospital specialized in general, bariatric and plastic surgery in Egypt, the Middle East and Africa'}
-          </h2>
-          <p>
-            {ar
-              ? 'منذ ٢٠١٩ ونحن نقدم رعاية جراحية بمعايير عالمية، بفريق من الاستشاريين وأحدث المعامل وغرف العمليات — مع إدارة تمريض ورعاية منزلية عبر برنامج B-Home.'
-              : 'Since 2019 we have delivered surgical care to international standards, with a team of consultants, modern labs and operating theaters — plus home nursing care through B-Home.'}
-          </p>
-          <ul className="home-about-marks">
-            <li><Award size={18} /><span>{ar ? 'اعتماد أمريكي SRC' : 'SRC accreditation'}</span></li>
-            <li><HeartPulse size={18} /><span>{ar ? 'معمل قسطرة حديث' : 'Modern cath lab'}</span></li>
-            <li><Users size={18} /><span>{ar ? 'استشاريون بخبرات عالمية' : 'Internationally experienced consultants'}</span></li>
-          </ul>
+          {pick(about.eyebrow) && <p className="hospital-eyebrow">{pick(about.eyebrow)}</p>}
+          <h2>{pick(about.title)}</h2>
+          {pick(about.body) && <p>{pick(about.body)}</p>}
+          {about.marks.length > 0 && (
+            <ul className="home-about-marks">
+              {about.marks.map((mark, i) => (
+                <li key={i}><SiteIcon name={mark.icon} size={18} /><span>{pick(mark.label)}</span></li>
+              ))}
+            </ul>
+          )}
           <div className="home-about-actions">
             <Link href={`/${locale}/departments`} className="home-about-cta">
               {ar ? 'استكشف أقسامنا' : 'Explore departments'}
@@ -67,27 +66,28 @@ export async function HomeSections({ locale }: { locale: Locale }) {
             <BookingButton locale={locale} className="home-about-phone" />
           </div>
         </div>
-        <div className="home-about-media" data-aos="fade-up" data-aos-delay="120">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1000&q=80&auto=format&fit=crop"
-            alt={ar ? 'مستشفى ABC' : 'ABC Hospital'}
-            loading="lazy"
-          />
-          <span className="home-about-badge">
-            <Stethoscope size={16} />
-            {ar ? 'المهندسين — الجيزة' : 'MOHANDESEEN — GIZA'}
-          </span>
-        </div>
+        {about.image && (
+          <div className="home-about-media" data-aos="fade-up" data-aos-delay="120">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={about.image} alt={pick(about.title)} loading="lazy" />
+            {pick(about.badge) && (
+              <span className="home-about-badge">
+                <Stethoscope size={16} />
+                {pick(about.badge)}
+              </span>
+            )}
+          </div>
+        )}
       </section>
+      )}
 
       {/* Departments */}
       {featuredDepartments.length > 0 && (
         <section className="hospital-container home-departments">
           <div className="hospital-section-title" data-aos="fade-up">
             <div>
-              <p className="hospital-eyebrow">{ar ? 'تخصصاتنا' : 'OUR SPECIALTIES'}</p>
-              <h2>{ar ? 'أقسام المستشفى' : 'Hospital departments'}</h2>
+              <p className="hospital-eyebrow">{pick(home.departments.eyebrow)}</p>
+              <h2>{pick(home.departments.title)}</h2>
             </div>
             <Link href={`/${locale}/departments`}>{ar ? 'كل الأقسام' : 'All departments'}</Link>
           </div>
@@ -126,8 +126,8 @@ export async function HomeSections({ locale }: { locale: Locale }) {
         <section className="hospital-container home-doctors">
           <div className="hospital-section-title" data-aos="fade-up">
             <div>
-              <p className="hospital-eyebrow">{ar ? 'فريقنا الطبي' : 'OUR MEDICAL TEAM'}</p>
-              <h2>{ar ? 'نخبة من الأطباء' : 'Leading doctors'}</h2>
+              <p className="hospital-eyebrow">{pick(home.doctors.eyebrow)}</p>
+              <h2>{pick(home.doctors.title)}</h2>
             </div>
             <Link href={`/${locale}/doctors`}>{ar ? 'كل الأطباء' : 'All doctors'}</Link>
           </div>

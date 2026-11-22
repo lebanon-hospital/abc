@@ -8,6 +8,8 @@ import { SiteHeader } from './components/site-header'
 import { Topbar } from './components/topbar'
 import { SiteFooter } from './components/site-footer'
 import { WhatsappButton } from './components/whatsapp-button'
+import { SiteProvider } from './components/site-context'
+import { getSiteSettings } from '@/lib/site-settings'
 import '../globals.css'
 
 // Matches the current ABC site (abchospitaleg.com):
@@ -24,14 +26,15 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const { locale } = await props.params
   const isAr = locale === 'ar'
+  const { general } = await getSiteSettings()
+  const name = (isAr ? general.name.ar : general.name.en) || (isAr ? 'مستشفى ABC' : 'ABC Hospital')
+  const description = isAr ? general.seo.description.ar : general.seo.description.en
   return {
     title: {
-      default: isAr ? 'مستشفى ABC' : 'ABC Hospital',
-      template: isAr ? '%s | مستشفى ABC' : '%s | ABC Hospital',
+      default: name,
+      template: `%s | ${name}`,
     },
-    description: isAr
-      ? 'مستشفى ABC — رعاية طبية متكاملة بأحدث التقنيات وأفضل الأطباء.'
-      : 'ABC Hospital — comprehensive medical care with the latest technology and top doctors.',
+    description: description || undefined,
     icons: { icon: '/favicon.svg' },
   }
 }
@@ -46,7 +49,7 @@ export default async function LocaleLayout({
   const { locale: raw } = await params
   if (!isLocale(raw)) notFound()
   const locale = raw as Locale
-  const t = await getDictionary(locale)
+  const [t, settings] = await Promise.all([getDictionary(locale), getSiteSettings()])
 
   return (
     <html
@@ -55,6 +58,7 @@ export default async function LocaleLayout({
       className={`${sourceSans3.variable} ${cairo.variable}`}
     >
       <body className="bg-background text-foreground antialiased">
+        <SiteProvider value={settings.general}>
         <BookingProvider locale={locale}>
         <div className="flex min-h-svh flex-col">
           <Topbar locale={locale} t={t} />
@@ -65,6 +69,7 @@ export default async function LocaleLayout({
         <MobileBottomNav locale={locale} />
         <WhatsappButton label={t.footer.whatsapp} />
         </BookingProvider>
+        </SiteProvider>
       </body>
     </html>
   )

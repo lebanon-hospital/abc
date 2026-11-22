@@ -2,12 +2,14 @@
 
 import { motion } from 'framer-motion'
 import { FaWhatsapp } from 'react-icons/fa6'
-import { site } from '@/lib/site'
+import { useSite } from './site-context'
+import { waLink } from '@/lib/site-settings'
 
 export function WhatsappButton({ label }: { label: string }) {
+  const site = useSite()
   return (
     <motion.a
-      href={`https://wa.me/${site.whatsapp.replace('+', '')}`}
+      href={waLink(site.whatsapp)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}

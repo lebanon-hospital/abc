@@ -302,3 +302,17 @@ export const posts = pgTable('posts', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [index('posts_publication_idx').on(table.status, table.type, table.publishedAt)])
 
+
+/**
+ * Editable site content, one JSON document per section key
+ * ('general' | 'home' | 'about'). Shapes and defaults live in
+ * src/site-settings/content.ts; a missing row means "use the defaults".
+ */
+export const siteSettings = pgTable('site_settings', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').$type<Record<string, unknown>>().notNull(),
+  updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export type SiteSetting = typeof siteSettings.$inferSelect

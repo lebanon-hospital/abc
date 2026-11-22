@@ -11,17 +11,19 @@ import {
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Dictionary, Locale } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { waLink } from '@/lib/site-settings'
+import { useSite } from './site-context'
 
 // Same background as the topbar — one dark shade across both chrome bars
-const socials = [
+
+export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
+  const site = useSite()
+  const socials = [
   { href: site.social.facebook, label: 'Facebook', Icon: FaFacebookF },
   { href: site.social.instagram, label: 'Instagram', Icon: FaInstagram },
   { href: site.social.linkedin, label: 'LinkedIn', Icon: FaLinkedinIn },
   { href: site.social.youtube, label: 'YouTube', Icon: FaYoutube },
-]
-
-export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
+  ].filter((s) => s.href)
   const homeHref = `/${locale}`
   const ar_ = locale === 'ar'
   const year = new Date().getFullYear()
@@ -68,7 +70,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
               </a>
             ))}
             <a
-              href={`https://wa.me/${site.whatsapp.replace('+', '')}`}
+              href={waLink(site.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"

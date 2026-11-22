@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { PhoneCall } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Dictionary } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { useSite } from './site-context'
 import { cn } from '@/lib/utils'
 
 /**
@@ -18,6 +18,7 @@ export function EmergencyButton({
   t: Dictionary
   className?: string
 }) {
+  const site = useSite()
   const [showNumber, setShowNumber] = useState(false)
 
   useEffect(() => {
