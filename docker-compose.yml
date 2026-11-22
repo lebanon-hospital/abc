@@ -26,19 +26,24 @@ services:
     volumes:
       - rustfsdata:/data
 
+  # one-shot: create the public bucket (minio/mc is no longer published on Docker Hub, so use the AWS CLI)
   createbuckets:
-    image: minio/mc
+    image: amazon/aws-cli:2.22.35
     depends_on:
       - rustfs
+    environment:
+      AWS_ACCESS_KEY_ID: ${RUSTFS_ROOT_USER:-rustfsadmin}
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_ROOT_PASSWORD:-rustfsadmin}
+      AWS_DEFAULT_REGION: us-east-1
+      BUCKET: ${RUSTFS_BUCKET:-abc-public}
     entrypoint:
       - /bin/sh
       - -c
       - |
-        sleep 3;
-        until mc alias set local http://rustfs:9000 ${RUSTFS_ROOT_USER:-rustfsadmin} ${RUSTFS_ROOT_PASSWORD:-rustfsadmin} --api S3v4; do sleep 2; done;
-        mc mb --ignore-existing local/${RUSTFS_BUCKET:-abc-public};
-        mc anonymous set download local/${RUSTFS_BUCKET:-abc-public};
-        exit 0;
+        until aws --endpoint-url http://rustfs:9000 s3 ls >/dev/null 2>&1; do sleep 2; done;
+        aws --endpoint-url http://rustfs:9000 s3 mb "s3://$$BUCKET" 2>/dev/null || true;
+        aws --endpoint-url http://rustfs:9000 s3api put-bucket-policy --bucket "$$BUCKET" --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"*\"]},\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::$$BUCKET/*\"]}]}";
+        echo "bucket $$BUCKET ready"
 
 volumes:
   pgdata:

@@ -1,6 +1,7 @@
 'use client'
 
-import { ArrowUpRight, BookOpen, Building2, Globe2, Hospital, Menu, Newspaper, Search } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Building2, FileText, Globe2, Hospital, Menu, Newspaper, Search, Shield, type LucideIcon } from 'lucide-react'
+import { isExternal, navHref } from '@/lib/site-settings'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -13,6 +14,10 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from './ui/sheet'
 
 type Props = { locale: Locale; t: Dictionary }
 
+const sheetIcons: Record<string, LucideIcon> = {
+  '/about': Building2, '/hospital-units': Hospital, '/blog': BookOpen, '/articles': BookOpen, '/news': Newspaper, '/insurance': Shield,
+}
+
 export function SiteHeader({ locale, t }: Props) {
   const site = useSite()
   const [open, setOpen] = useState(false)
@@ -20,22 +25,15 @@ export function SiteHeader({ locale, t }: Props) {
   const pathname = usePathname()
   const homeHref = `/${locale}`
   const ar = locale === 'ar'
-  const links = [
-    { href: homeHref, label: t.nav.home, exact: true },
-    { href: `${homeHref}/departments`, label: t.nav.departments },
-    { href: `${homeHref}/hospital-units`, label: t.nav.hospitalUnits },
-    { href: `${homeHref}/doctors`, label: t.nav.doctors },
-    { href: `${homeHref}/about`, label: ar ? 'من نحن' : 'About' },
-    { href: `${homeHref}/blog`, label: ar ? 'المدونة' : 'Blog' },
-    { href: `${homeHref}/news`, label: t.nav.news },
-    { href: `${homeHref}/contact`, label: t.nav.contact },
-  ]
-  const moreLinks = [
-    { href: `${homeHref}/about`, label: ar ? 'عن المستشفى' : 'About the hospital', Icon: Building2 },
-    { href: `${homeHref}/hospital-units`, label: t.nav.hospitalUnits, Icon: Hospital },
-    { href: `${homeHref}/blog`, label: ar ? 'المقالات الطبية' : 'Health articles', Icon: BookOpen },
-    { href: `${homeHref}/news`, label: t.nav.news, Icon: Newspaper },
-  ]
+  const pick = (l: { ar: string; en: string }) => (ar ? l.ar : l.en) || l.ar || l.en
+  const links = site.navigation.header.map((item) => ({
+    href: navHref(item.href, locale), label: pick(item.label), exact: item.href === '/', external: isExternal(item.href),
+  }))
+  // the mobile sheet lists what the bottom bar (home, departments, doctors, contact) does not
+  const bottomBar = new Set(['/', '/departments', '/doctors', '/contact'])
+  const moreLinks = site.navigation.header.filter((item) => !bottomBar.has(item.href)).map((item) => ({
+    href: navHref(item.href, locale), label: pick(item.label), external: isExternal(item.href), Icon: sheetIcons[item.href] ?? FileText,
+  }))
   const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname.startsWith(href)
   useEffect(() => { setOpen(false); setSearchOpen(false) }, [pathname])
   useEffect(() => {
@@ -53,7 +51,7 @@ export function SiteHeader({ locale, t }: Props) {
           <img src={site.branding.logo || '/abc-logo.webp'} alt={t.siteName} className="h-10 w-auto lg:h-12" fetchPriority="high" />
         </Link>
         <nav aria-label={ar ? 'التنقل الرئيسي' : 'Main navigation'} className="hidden items-center justify-center gap-7 lg:flex">
-          {links.map(item => <Link prefetch={true} key={item.href} href={item.href} aria-current={isActive(item.href, item.exact) ? 'page' : undefined} className={cn('text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground', isActive(item.href, item.exact) && 'text-brand-deep hover:text-brand-deep')}>{item.label}</Link>)}
+          {links.map(item => item.external ? <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">{item.label}</a> : <Link prefetch={true} key={item.href} href={item.href} aria-current={isActive(item.href, item.exact) ? 'page' : undefined} className={cn('text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground', isActive(item.href, item.exact) && 'text-brand-deep hover:text-brand-deep')}>{item.label}</Link>)}
         </nav>
         <div className="hidden lg:flex"><EmergencyButton t={t} /></div>
         <div className="flex items-center gap-1 lg:hidden">
@@ -68,7 +66,7 @@ export function SiteHeader({ locale, t }: Props) {
           <SheetTitle className="font-heading text-xl font-bold">{ar ? 'المزيد' : 'More'}</SheetTitle>
           <SheetDescription className="sr-only">{ar ? 'معلومات المستشفى واللغة والطوارئ' : 'Hospital information, language and emergency contact'}</SheetDescription>
           <nav className="my-5" aria-label={ar ? 'صفحات إضافية' : 'More pages'}>
-            {moreLinks.map(({ href, label, Icon }) => <Link prefetch={true} key={href} href={href} onClick={() => setOpen(false)} aria-current={isActive(href) ? 'page' : undefined} className="flex min-h-14 items-center gap-3 border-b border-border/60 text-sm font-semibold last:border-0"><Icon size={20} strokeWidth={1.7} className="text-muted-foreground" /><span className="flex-1">{label}</span><ArrowUpRight size={16} className="text-muted-foreground rtl:-rotate-90" /></Link>)}
+            {moreLinks.map(({ href, label, Icon, external }) => <Link prefetch={!external} key={href} href={href} target={external ? '_blank' : undefined} onClick={() => setOpen(false)} aria-current={isActive(href) ? 'page' : undefined} className="flex min-h-14 items-center gap-3 border-b border-border/60 text-sm font-semibold last:border-0"><Icon size={20} strokeWidth={1.7} className="text-muted-foreground" /><span className="flex-1">{label}</span><ArrowUpRight size={16} className="text-muted-foreground rtl:-rotate-90" /></Link>)}
           </nav>
           <div className="flex items-center justify-between gap-4 border-t border-border py-4">
             <span className="flex items-center gap-2 text-sm text-muted-foreground"><Globe2 size={18} />{t.header.language}</span>

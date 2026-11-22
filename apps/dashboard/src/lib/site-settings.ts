@@ -31,7 +31,16 @@ export type HomeSettings = {
   about: Heading & { visible: boolean; body: L; marks: HighlightItem[]; image: string; badge: L }
   departments: Heading & { visible: boolean; count: number }
   doctors: Heading & { visible: boolean; count: number }
+  posts: { visible: boolean }
+  faq: { visible: boolean }
+  order: HomeSection[]
 }
+
+export const HOME_SECTIONS = ['about', 'departments', 'doctors', 'posts', 'faq'] as const
+export type HomeSection = (typeof HOME_SECTIONS)[number]
+
+export type NavLink = { label: L; href: string }
+export type NavigationSettings = { header: NavLink[]; footer: { about: L; links: NavLink[] } }
 
 export type MilestoneItem = { year: string; image: string; title: L; body: L }
 export type FacilityItem = { icon: IconName; text: L }
@@ -54,7 +63,7 @@ export type ContactSettings = {
   faq: { eyebrow: L; body: L; cta: L; emptyTitle: L; emptyBody: L; emptyCta: L }
 }
 
-export type SiteSettings = { general: GeneralSettings; home: HomeSettings; about: AboutSettings; contact: ContactSettings }
+export type SiteSettings = { general: GeneralSettings; home: HomeSettings; about: AboutSettings; contact: ContactSettings; navigation: NavigationSettings }
 export type SectionKey = keyof SiteSettings
 type Meta = Record<SectionKey, { updatedAt: string | null; customized: boolean }>
 type AdminResponse = { data: SiteSettings; meta: Meta; defaults: SiteSettings }

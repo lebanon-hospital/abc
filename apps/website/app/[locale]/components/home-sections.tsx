@@ -34,19 +34,20 @@ async function getHomeData(locale: Locale) {
 }
 
 /** Home page sections: about strip, departments, doctors. Matches the hospital design system. */
-export async function HomeSections({ locale }: { locale: Locale }) {
+export async function HomeSections({ locale, only }: { locale: Locale; only?: 'about' | 'departments' | 'doctors' }) {
   const ar = locale === 'ar'
   const [{ departments, doctors }, { home }] = await Promise.all([getHomeData(locale), getSiteSettings()])
   if (!home) return null
   const pick = (v: { ar: string; en: string }) => (ar ? v.ar : v.en)
   const { about } = home
-  const featuredDepartments = home.departments.visible ? departments.slice(0, home.departments.count) : []
-  const featuredDoctors = home.doctors.visible ? doctors.slice(0, home.doctors.count) : []
+  const show = (k: 'about' | 'departments' | 'doctors') => !only || only === k
+  const featuredDepartments = show('departments') && home.departments.visible ? departments.slice(0, home.departments.count) : []
+  const featuredDoctors = show('doctors') && home.doctors.visible ? doctors.slice(0, home.doctors.count) : []
 
   return (
     <>
       {/* About strip */}
-      {about.visible && (
+      {show('about') && about.visible && (
       <section className="hospital-container home-about">
         <div className="home-about-copy" data-aos="fade-up">
           {pick(about.eyebrow) && <p className="hospital-eyebrow">{pick(about.eyebrow)}</p>}

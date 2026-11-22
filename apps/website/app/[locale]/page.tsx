@@ -1,3 +1,5 @@
+import { Fragment } from 'react'
+import { getSiteSettings, homeOrder } from '@/lib/site-settings'
 import { contentFetch } from '@/lib/content-fetch'
 import { HomeFaq } from './components/home-faq'
 import { LatestPosts } from './components/posts/post-cards'
@@ -47,6 +49,13 @@ export default async function HomePage({
   params: Promise<{ locale: 'ar' | 'en' }>
 }) {
   const { locale } = await params
-  const [{ departments, doctors }, heroSlides] = await Promise.all([getBookingOptions(locale), getHeroSlides()])
-  return <><HomeHero locale={locale} departments={departments} doctors={doctors} slides={heroSlides} /><HomeSections locale={locale} /><LatestPosts locale={locale} /><HomeFaq locale={locale} /></>
+  const [{ departments, doctors }, heroSlides, { home }] = await Promise.all([getBookingOptions(locale), getHeroSlides(), getSiteSettings()])
+  const sections = {
+    about: <HomeSections locale={locale} only="about" />,
+    departments: <HomeSections locale={locale} only="departments" />,
+    doctors: <HomeSections locale={locale} only="doctors" />,
+    posts: home?.posts?.visible === false ? null : <LatestPosts locale={locale} />,
+    faq: home?.faq?.visible === false ? null : <HomeFaq locale={locale} />,
+  }
+  return <><HomeHero locale={locale} departments={departments} doctors={doctors} slides={heroSlides} />{homeOrder(home?.order).map((key) => <Fragment key={key}>{sections[key]}</Fragment>)}</>
 }

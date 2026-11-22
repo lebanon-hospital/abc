@@ -29,6 +29,18 @@ const icon = z.enum(ICONS)
 
 const sectionHeading = { eyebrow: text(80), title: text(200) }
 
+export const HOME_SECTIONS = ['about', 'departments', 'doctors', 'posts', 'faq'] as const
+
+/** Internal path ("/about", "/departments") — the website adds the locale — or a full external URL. */
+const navHref = z.string().trim().min(1).max(500)
+  .refine((v) => (v.startsWith('/') && !v.startsWith('//')) || /^https?:\/\//.test(v), 'Must start with / (site page) or https:// (external link)')
+const navLink = z.object({ label: text(60), href: navHref })
+
+export const navigationSchema = z.object({
+  header: z.array(navLink).min(1).max(10),
+  footer: z.object({ about: text(300), links: z.array(navLink).max(20) }),
+})
+
 export const generalSchema = z.object({
   name: text(120),
   hotline: phone,
@@ -59,6 +71,11 @@ export const homeSchema = z.object({
   }),
   departments: z.object({ visible: z.boolean(), ...sectionHeading, count: z.number().int().min(1).max(20) }),
   doctors: z.object({ visible: z.boolean(), ...sectionHeading, count: z.number().int().min(1).max(20) }),
+  // added later: defaults keep previously saved rows valid
+  posts: z.object({ visible: z.boolean() }).default({ visible: true }),
+  faq: z.object({ visible: z.boolean() }).default({ visible: true }),
+  /** Order of the sections below the hero slider. */
+  order: z.array(z.enum(HOME_SECTIONS)).max(HOME_SECTIONS.length).default([...HOME_SECTIONS]),
 })
 
 export const aboutSchema = z.object({
@@ -100,7 +117,7 @@ export const contactSchema = z.object({
   faq: z.object({ eyebrow: text(80), body: text(300), cta: text(60), emptyTitle: text(120), emptyBody: text(300), emptyCta: text(60) }),
 })
 
-export const settingSchemas = { general: generalSchema, home: homeSchema, about: aboutSchema, contact: contactSchema } as const
+export const settingSchemas = { general: generalSchema, home: homeSchema, about: aboutSchema, contact: contactSchema, navigation: navigationSchema } as const
 export type SettingKey = keyof typeof settingSchemas
 export const SETTING_KEYS = Object.keys(settingSchemas) as SettingKey[]
 export type SiteSettingsValue = { [K in SettingKey]: z.infer<(typeof settingSchemas)[K]> }
@@ -164,6 +181,37 @@ export const defaults: SiteSettingsValue = {
       eyebrow: { ar: 'فريقنا الطبي', en: 'OUR MEDICAL TEAM' },
       title: { ar: 'نخبة من الأطباء', en: 'Leading doctors' },
       count: 3,
+    },
+    posts: { visible: true },
+    faq: { visible: true },
+    order: [...HOME_SECTIONS],
+  },
+  navigation: {
+    header: [
+      { label: { ar: 'الرئيسية', en: 'Home' }, href: '/' },
+      { label: { ar: 'الأقسام الطبية', en: 'Medical Departments' }, href: '/departments' },
+      { label: { ar: 'أقسام المستشفى', en: 'Hospital Units' }, href: '/hospital-units' },
+      { label: { ar: 'الأطباء', en: 'Doctors' }, href: '/doctors' },
+      { label: { ar: 'من نحن', en: 'About' }, href: '/about' },
+      { label: { ar: 'المدونة', en: 'Blog' }, href: '/blog' },
+      { label: { ar: 'الأخبار', en: 'News' }, href: '/news' },
+      { label: { ar: 'تواصل معنا', en: 'Contact' }, href: '/contact' },
+    ],
+    footer: {
+      about: { ar: 'مستشفى ABC — رعاية طبية متكاملة بأحدث التقنيات وأفضل الأطباء.', en: 'ABC Hospital — comprehensive medical care with the latest technology and top doctors.' },
+      links: [
+        { label: { ar: 'الرئيسية', en: 'Home' }, href: '/' },
+        { label: { ar: 'الأقسام الطبية', en: 'Medical Departments' }, href: '/departments' },
+        { label: { ar: 'أقسام المستشفى', en: 'Hospital Units' }, href: '/hospital-units' },
+        { label: { ar: 'الأطباء', en: 'Doctors' }, href: '/doctors' },
+        { label: { ar: 'التعاقدات', en: 'Insurance & Agreements' }, href: '/insurance' },
+        { label: { ar: 'تواصل معنا', en: 'Contact' }, href: '/contact' },
+        { label: { ar: 'B-Home — الرعاية المنزلية', en: 'B-Home' }, href: '/b-home' },
+        { label: { ar: 'B-Lite — الغذاء الصحي', en: 'B-Lite' }, href: '/b-lite' },
+        { label: { ar: 'الشروط والأحكام', en: 'Terms and conditions' }, href: '/terms' },
+        { label: { ar: 'سياسة الخصوصية', en: 'Privacy' }, href: '/privacy' },
+        { label: { ar: 'سياسة المواعيد', en: 'Appointment policy' }, href: '/appointment-policy' },
+      ],
     },
   },
   contact: {

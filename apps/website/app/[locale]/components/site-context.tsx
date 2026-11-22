@@ -1,16 +1,18 @@
 'use client'
 
 import { createContext, useContext } from 'react'
-import type { GeneralSettings } from '@/lib/site-settings'
+import type { GeneralSettings, NavigationSettings } from '@/lib/site-settings'
 
-const SiteContext = createContext<GeneralSettings | null>(null)
+export type SiteContextValue = GeneralSettings & { navigation: NavigationSettings }
+
+const SiteContext = createContext<SiteContextValue | null>(null)
 
 /** Provides dashboard-editable contact info / socials to client components. */
-export function SiteProvider({ value, children }: { value: GeneralSettings; children: React.ReactNode }) {
+export function SiteProvider({ value, children }: { value: SiteContextValue; children: React.ReactNode }) {
   return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>
 }
 
-export function useSite(): GeneralSettings {
+export function useSite(): SiteContextValue {
   const value = useContext(SiteContext)
   if (!value) throw new Error('useSite must be used inside <SiteProvider>')
   return value

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
-import { Images } from 'lucide-react'
+import { ArrowDown, ArrowUp, Images } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
+import { Button } from '@/components/ui/button'
 import { useI18n } from '@/lib/i18n'
-import { emptyL, siteUrl, useSiteSection, type HighlightItem } from '@/lib/site-settings'
+import { HOME_SECTIONS, emptyL, siteUrl, useSiteSection, type HighlightItem, type HomeSection, type HomeSettings } from '@/lib/site-settings'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BilingualField, EditorSection, EditorShell, IconSelect, ListEditor, SiteImageInput } from '@/components/site-editor/editor'
@@ -19,6 +21,7 @@ export function SiteHomePage() {
       subtitle={t('siteHome.subtitle')}
       viewUrl={siteUrl('', locale)}
       sections={[
+        { id: 'order', label: t('siteHome.order') },
         { id: 'hero', label: t('siteHome.hero') },
         { id: 'about', label: t('siteHome.about'), hidden: d ? !d.about.visible : false },
         { id: 'departments', label: t('siteHome.departments'), hidden: d ? !d.departments.visible : false },
@@ -28,6 +31,10 @@ export function SiteHomePage() {
     >
       {d && (
         <>
+          <EditorSection id="order" title={t('siteHome.order')} description={t('siteHome.orderHint')}>
+            <SectionOrder home={d} onChange={(patch) => s.patch(patch)} />
+          </EditorSection>
+
           <EditorSection id="hero" title={t('siteHome.hero')} description={t('siteHome.heroHint')}>
             <Link to="/hero-slides" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
               <Images className="h-4 w-4" />
@@ -91,5 +98,40 @@ export function SiteHomePage() {
         </>
       )}
     </EditorShell>
+  )
+}
+
+/** Order + visibility of the homepage sections below the hero slider. */
+function SectionOrder({ home, onChange }: { home: HomeSettings; onChange: (patch: Partial<HomeSettings>) => void }) {
+  const { t, tLabel } = useI18n()
+  const order: HomeSection[] = [...(home.order ?? []).filter((k, i, a) => HOME_SECTIONS.includes(k) && a.indexOf(k) === i)]
+  for (const k of HOME_SECTIONS) if (!order.includes(k)) order.push(k)
+  const visible = (k: HomeSection) => home[k]?.visible !== false
+  const setVisible = (k: HomeSection, v: boolean) => onChange({ [k]: { ...home[k], visible: v } } as Partial<HomeSettings>)
+  const move = (i: number, by: -1 | 1) => {
+    const next = [...order]
+    ;[next[i], next[i + by]] = [next[i + by], next[i]]
+    onChange({ order: next })
+  }
+  return (
+    <ol className="space-y-1.5">
+      <li className="flex items-center gap-3 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
+        <span className="w-5 text-center text-xs font-bold">—</span>{t('siteHome.hero')} <span className="text-xs">({t('siteHome.alwaysFirst')})</span>
+      </li>
+      {order.map((k, i) => (
+        <li key={k} className="flex items-center gap-3 rounded-md border bg-background px-3 py-2">
+          <span className="w-5 text-center text-xs font-bold tabular-nums text-muted-foreground">{i + 1}</span>
+          <span className={visible(k) ? 'flex-1 text-sm font-medium' : 'flex-1 text-sm font-medium text-muted-foreground line-through'}>{tLabel(`siteHome.section.${k}`)}</span>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            {visible(k) ? t('siteEditor.shown') : t('siteEditor.hidden')}
+            <Switch checked={visible(k)} onCheckedChange={(v) => setVisible(k, v)} />
+          </label>
+          <div className="flex">
+            <Button type="button" variant="ghost" size="icon" className="size-7" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t('siteEditor.moveUp')}><ArrowUp className="h-3.5 w-3.5" /></Button>
+            <Button type="button" variant="ghost" size="icon" className="size-7" disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label={t('siteEditor.moveDown')}><ArrowDown className="h-3.5 w-3.5" /></Button>
+          </div>
+        </li>
+      ))}
+    </ol>
   )
 }

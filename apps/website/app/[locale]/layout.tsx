@@ -58,7 +58,7 @@ export default async function LocaleLayout({
       className={`${sourceSans3.variable} ${cairo.variable}`}
     >
       <body className="bg-background text-foreground antialiased">
-        <SiteProvider value={settings.general}>
+        <SiteProvider value={{ ...settings.general, navigation: settings.navigation }}>
         <BookingProvider locale={locale}>
         <div className="flex min-h-svh flex-col">
           <Topbar locale={locale} t={t} />

@@ -10,7 +10,7 @@ import {
 } from 'react-icons/fa6'
 import Link from 'next/link'
 import type { Dictionary, Locale } from '@/lib/i18n'
-import { waLink } from '@/lib/site-settings'
+import { isExternal, navHref, waLink } from '@/lib/site-settings'
 import { useSite } from './site-context'
 
 // Same background as the topbar — one dark shade across both chrome bars
@@ -27,19 +27,8 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   const ar_ = locale === 'ar'
   const year = new Date().getFullYear()
 
-  const links = [
-    { href: homeHref, label: t.nav.home },
-    { href: `${homeHref}/departments`, label: t.nav.departments },
-    { href: `${homeHref}/hospital-units`, label: t.nav.hospitalUnits },
-    { href: `${homeHref}/doctors`, label: t.nav.doctors },
-    { href: `${homeHref}/insurance`, label: t.insurance.title },
-    { href: `${homeHref}/contact`, label: t.nav.contact },
-    { href: `${homeHref}/b-home`, label: ar_ ? 'B-Home — الرعاية المنزلية' : 'B-Home' },
-    { href: `${homeHref}/b-lite`, label: ar_ ? 'B-Lite — الغذاء الصحي' : 'B-Lite' },
-    { href: `${homeHref}/terms`, label: ar_ ? 'الشروط والأحكام' : 'Terms and conditions' },
-    { href: `${homeHref}/privacy`, label: ar_ ? 'سياسة الخصوصية' : 'Privacy' },
-    { href: `${homeHref}/appointment-policy`, label: ar_ ? 'سياسة المواعيد' : 'Appointment policy' },
-  ]
+  const pick = (l: { ar: string; en: string }) => (ar_ ? l.ar : l.en) || l.ar || l.en
+  const links = site.navigation.footer.links.map((item) => ({ href: navHref(item.href, locale), label: pick(item.label), external: isExternal(item.href) }))
 
   return (
     <footer className="bg-neutral-800 text-neutral-200">
@@ -50,7 +39,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
             {/* eslint-disable-next-line @next/next/no-img-element -- dashboard-managed logo */}
             <img src={site.branding.logo || '/abc-logo.webp'} alt={t.siteName} style={{ width: 'auto', height: '3.5rem' }} />
           </Link>
-          <p className="max-w-xs text-sm leading-relaxed text-neutral-400">{t.footer.about}</p>
+          <p className="max-w-xs text-sm leading-relaxed text-neutral-400">{pick(site.navigation.footer.about) || t.footer.about}</p>
           <div className="flex items-center gap-1" >
             {socials.map(({ href, label, Icon }) => (
               <a
@@ -86,6 +75,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  target={item.external ? '_blank' : undefined}
                   className="text-sm text-neutral-400 transition-colors hover:text-white"
                 >
                   {item.label}
