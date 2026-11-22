@@ -1,4 +1,5 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 import { and, asc, eq, ne } from 'drizzle-orm'
 import { db } from '../db/client'
 import { insurancePartners, pages } from '../db/schema'
@@ -10,7 +11,7 @@ type AuthEnv = {
   Variables: { user: { id: string; username: string; role: 'admin' | 'call_center' | 'marketer' } }
 }
 
-const contentRouter = new OpenAPIHono<AuthEnv>()
+const contentRouter = new OpenAPIHono<AuthEnv>({ defaultHook: validationHook })
 
 /* ------------------------------- public: partners ------------------------------ */
 

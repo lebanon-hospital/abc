@@ -1,4 +1,5 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from 'drizzle-orm'
 import { db } from '../db/client'
 import { postCategories, posts } from '../db/schema'
@@ -8,7 +9,7 @@ import { slugify, uniqueSlug } from '../lib/slug'
 import { postInput } from './validation'
 
 type Env = { Variables: { user: { id: string; username: string; role: 'admin' | 'call_center' | 'marketer' } } }
-const router = new OpenAPIHono<Env>()
+const router = new OpenAPIHono<Env>({ defaultHook: validationHook })
 const localeQuery = z.object({ locale: z.enum(['ar', 'en']).default('ar') })
 const catLocale = (locale: 'ar' | 'en') => (locale === 'ar' ? postCategories.nameAr : postCategories.nameEn)
 const slugParam = z.object({ slug: z.string().max(100) })

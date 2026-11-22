@@ -1,4 +1,5 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 import { asc, eq } from 'drizzle-orm'
 import { db } from '../db/client'
 import { postCategories } from '../db/schema'
@@ -7,7 +8,7 @@ import { recordAudit } from '../lib/audit'
 import { slugSchema, slugify, uniqueSlug } from '../lib/slug'
 
 type Env = { Variables: { user: { id: string; username: string; role: 'admin' | 'call_center' | 'marketer' } } }
-const router = new OpenAPIHono<Env>()
+const router = new OpenAPIHono<Env>({ defaultHook: validationHook })
 
 const idParam = z.object({ id: z.string().uuid() })
 

@@ -1,10 +1,11 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { db } from '../db/client'
 import { doctorDepartmentMap } from './departments'
 import { bookings, departments, doctorSchedules, doctors } from '../db/schema'
 
-const doctorsRouter = new OpenAPIHono()
+const doctorsRouter = new OpenAPIHono({ defaultHook: validationHook })
 
 function parseHHMM(value: string): number {
   const [h, m] = value.split(':').map(Number)

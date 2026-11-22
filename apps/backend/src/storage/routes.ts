@@ -1,4 +1,5 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 import sharp from 'sharp'
 import { desc, eq } from 'drizzle-orm'
 import { db } from '../db/client'
@@ -11,7 +12,7 @@ import { idParamSchema, mediaListResponseSchema, mediaResponseSchema } from './d
 
 type AuthEnv = { Variables: { user: { id: string; username: string; role: UserRole } } }
 
-const storage = new OpenAPIHono<AuthEnv>()
+const storage = new OpenAPIHono<AuthEnv>({ defaultHook: validationHook })
 
 storage.use('*', authGuard)
 

@@ -3,6 +3,7 @@ import stats from './stats/routes'
 import { OpenAPIHono } from '@hono/zod-openapi'
 import type { Hono } from 'hono'
 import { swaggerUI } from '@hono/swagger-ui'
+import { validationHook } from './lib/validation-hook'
 import health from './routes/health'
 import auth from './auth/routes'
 import users from './users/routes'
@@ -18,7 +19,7 @@ import posts from './posts/routes'
 import postCategories from './post-categories/routes'
 import hero from './hero/routes'
 
-export const app = new OpenAPIHono()
+export const app = new OpenAPIHono({ defaultHook: validationHook })
 
 app.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', {
   type: 'http',

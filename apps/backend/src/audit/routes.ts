@@ -1,4 +1,5 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 import { and, count, desc, eq, gte, lte, type SQL } from 'drizzle-orm'
 import { db } from '../db/client'
 import { auditLogs } from '../db/schema'
@@ -7,7 +8,7 @@ import type { UserRole } from '../env'
 
 type AuthEnv = { Variables: { user: { id: string; username: string; role: UserRole } } }
 
-const audit = new OpenAPIHono<AuthEnv>()
+const audit = new OpenAPIHono<AuthEnv>({ defaultHook: validationHook })
 
 audit.use('*', authGuard)
 audit.use('*', requireRole('admin'))

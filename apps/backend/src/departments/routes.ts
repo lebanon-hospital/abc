@@ -1,4 +1,5 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 import { asc, desc, eq, and, ne, inArray, or } from 'drizzle-orm'
 import { db } from '../db/client'
 import { doctorDepartmentMap } from '../doctors/departments'
@@ -11,7 +12,7 @@ type AuthEnv = {
   Variables: { user: { id: string; username: string; role: 'admin' | 'call_center' | 'marketer' } }
 }
 
-const departmentsRouter = new OpenAPIHono<AuthEnv>()
+const departmentsRouter = new OpenAPIHono<AuthEnv>({ defaultHook: validationHook })
 
 const localeSchema = z.object({
   locale: z.enum(['ar', 'en']).default('ar'),
@@ -124,8 +125,8 @@ const adminDepartmentSchema = z.object({
   slug: slugSchema,
   nameAr: z.string().trim().min(2).max(120),
   nameEn: z.string().trim().min(2).max(120),
-  descriptionAr: z.string().trim().max(400).optional(),
-  descriptionEn: z.string().trim().max(400).optional(),
+  descriptionAr: z.string().trim().max(600).optional(),
+  descriptionEn: z.string().trim().max(600).optional(),
   contentAr: z.string().optional(),
   contentEn: z.string().optional(),
   imageUrl: z.string().trim().url().optional().or(z.literal('')),

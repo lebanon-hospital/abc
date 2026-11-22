@@ -178,12 +178,18 @@ function DepartmentEditor({ editing }: { editing: Department | null }) {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>{t('departments.descriptionAr')}</Label>
-                <Textarea dir="rtl" rows={2} value={form.descriptionAr} onChange={(e) => setForm((f) => ({ ...f, descriptionAr: e.target.value }))} />
+                <div className="flex items-center justify-between">
+                  <Label>{t('departments.descriptionAr')}</Label>
+                  <span className={`text-xs ${form.descriptionAr.length > 550 ? 'text-destructive' : 'text-muted-foreground'}`}>{form.descriptionAr.length}/600</span>
+                </div>
+                <Textarea dir="rtl" rows={2} maxLength={600} value={form.descriptionAr} onChange={(e) => setForm((f) => ({ ...f, descriptionAr: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label>{t('departments.descriptionEn')}</Label>
-                <Textarea dir="ltr" rows={2} value={form.descriptionEn} onChange={(e) => setForm((f) => ({ ...f, descriptionEn: e.target.value }))} />
+                <div className="flex items-center justify-between">
+                  <Label>{t('departments.descriptionEn')}</Label>
+                  <span className={`text-xs ${form.descriptionEn.length > 550 ? 'text-destructive' : 'text-muted-foreground'}`}>{form.descriptionEn.length}/600</span>
+                </div>
+                <Textarea dir="ltr" rows={2} maxLength={600} value={form.descriptionEn} onChange={(e) => setForm((f) => ({ ...f, descriptionEn: e.target.value }))} />
               </div>
             </div>
 

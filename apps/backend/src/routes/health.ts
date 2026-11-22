@@ -1,6 +1,7 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 
-const health = new OpenAPIHono()
+const health = new OpenAPIHono({ defaultHook: validationHook })
 
 const healthRoute = createRoute({
   method: 'get',

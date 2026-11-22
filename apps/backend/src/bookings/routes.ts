@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
+import { validationHook } from '../lib/validation-hook'
 import { and, count, desc, eq } from 'drizzle-orm'
 import { db } from '../db/client'
 import { doctorDepartmentMap } from '../doctors/departments'
@@ -12,7 +13,7 @@ type AuthEnv = {
   Variables: { user: { id: string; username: string; role: 'admin' | 'call_center' | 'marketer' } }
 }
 
-const bookingsRouter = new OpenAPIHono<AuthEnv>()
+const bookingsRouter = new OpenAPIHono<AuthEnv>({ defaultHook: validationHook })
 
 const STATUSES = ['new', 'contacted', 'confirmed', 'declined', 'cancelled', 'completed'] as const
 
