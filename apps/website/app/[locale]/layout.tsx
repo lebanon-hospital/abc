@@ -35,7 +35,7 @@ export async function generateMetadata(props: {
       template: `%s | ${name}`,
     },
     description: description || undefined,
-    icons: { icon: '/favicon.svg' },
+    icons: { icon: general.branding.favicon || '/favicon.svg' },
   }
 }
 

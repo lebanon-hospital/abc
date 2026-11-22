@@ -1,5 +1,6 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { validationHook } from '../lib/validation-hook'
+import { MEDICAL_ICONS } from '../lib/medical-icons'
 import { asc, desc, eq, and, ne, inArray, or } from 'drizzle-orm'
 import { db } from '../db/client'
 import { doctorDepartmentMap } from '../doctors/departments'
@@ -25,7 +26,11 @@ const publicDepartmentSchema = z.object({
   description: z.string().nullable(),
   content: z.string().nullable(),
   imageUrl: z.string().nullable(),
+  icon: z.string().nullable(),
+  kind: z.enum(['medical', 'facility']),
 })
+
+const kindSchema = z.enum(['medical', 'facility'])
 
 /* ---------------------------------- public --------------------------------- */
 
@@ -34,7 +39,7 @@ const listPublicRoute = createRoute({
   path: '/',
   tags: ['departments'],
   summary: 'List published departments (public)',
-  request: { query: localeSchema },
+  request: { query: localeSchema.extend({ kind: kindSchema.default('medical') }) },
   responses: {
     200: {
       content: { 'application/json': { schema: z.object({ data: z.array(publicDepartmentSchema) }) } },
@@ -44,13 +49,13 @@ const listPublicRoute = createRoute({
 })
 
 departmentsRouter.openapi(listPublicRoute, async (c) => {
-  const { locale } = c.req.valid('query')
+  const { locale, kind } = c.req.valid('query')
   const isAr = locale === 'ar'
 
   const rows = await db
     .select()
     .from(departments)
-    .where(eq(departments.status, 'published'))
+    .where(and(eq(departments.status, 'published'), eq(departments.kind, kind)))
     .orderBy(asc(departments.sortOrder), asc(departments.nameEn))
 
   return c.json({
@@ -61,6 +66,8 @@ departmentsRouter.openapi(listPublicRoute, async (c) => {
       description: isAr ? d.descriptionAr : d.descriptionEn,
       content: isAr ? d.contentAr : d.contentEn,
       imageUrl: d.imageUrl,
+      icon: d.icon,
+      kind: d.kind as 'medical' | 'facility',
     })),
   })
 })
@@ -106,6 +113,8 @@ departmentsRouter.openapi(getPublicRoute, async (c) => {
       description: isAr ? dept.descriptionAr : dept.descriptionEn,
       content: isAr ? dept.contentAr : dept.contentEn,
       imageUrl: dept.imageUrl,
+      icon: dept.icon,
+      kind: dept.kind,
       doctors: docs.map((doc) => ({
         id: doc.id,
         slug: doc.slug,
@@ -130,6 +139,8 @@ const adminDepartmentSchema = z.object({
   contentAr: z.string().optional(),
   contentEn: z.string().optional(),
   imageUrl: z.string().trim().url().optional().or(z.literal('')),
+  icon: z.enum(MEDICAL_ICONS).nullable().optional(),
+  kind: kindSchema.default('medical'),
   sortOrder: z.coerce.number().int().default(0),
   status: z.enum(['draft', 'published', 'archived']).default('published'),
 })

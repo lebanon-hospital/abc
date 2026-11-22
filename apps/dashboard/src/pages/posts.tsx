@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, ArrowLeft, Loader2, Eye, Pencil } from 'lucide-react'
 import { api } from '@/api/client'
+import { OrderCell, useOrdering, useRowDrag } from '@/components/shared/inline-order'
+import { cn } from '@/lib/utils'
 import { useI18n } from '@/lib/i18n'
 import { slugify } from '@/lib/slugify'
 import { toast } from 'sonner'
@@ -14,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RichTextEditor } from '@/components/shared/richtext-editor'
 import { ImageInput } from '@/components/shared/image-input'
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '@/components/ui/alert-dialog'
+import { IMAGE_SPECS } from '@/lib/image-specs'
 
 const empty = { slug:'', type:'article', titleAr:'', titleEn:'', excerptAr:'', excerptEn:'', contentAr:'', contentEn:'', categoryId:'', authorAr:'', authorEn:'', seoTitleAr:'', seoTitleEn:'', seoDescriptionAr:'', seoDescriptionEn:'', coverUrl:'', status:'draft', isFeatured:false }
 type Post = typeof empty & {id:string; updatedAt:string}
@@ -22,13 +25,33 @@ function useCopy() { const {dir}=useI18n(); return (ar:string,en:string)=>dir===
 function Pager({page,total,onChange}:{page:number;total:number;onChange:(p:number)=>void}) {const l=useCopy();return <div className="flex items-center justify-end gap-3"><Button variant="outline" disabled={page<=1} onClick={()=>onChange(page-1)}>{l('السابق','Previous')}</Button><span>{page} / {Math.max(1,Math.ceil(total/12))}</span><Button variant="outline" disabled={page*12>=total} onClick={()=>onChange(page+1)}>{l('التالي','Next')}</Button></div>}
 
 export function PostsPage() {
- const l=useCopy(); const [page,setPage]=useState(1); const [q,setQ]=useState(''); const [deleting,setDeleting]=useState<Post|null>(null);const cache=useQueryClient()
- const query=useQuery({queryKey:['posts',page,q],queryFn:()=>api<Page<Post>>(`/posts/admin/?page=${page}&limit=12&q=${encodeURIComponent(q)}`)})
- const remove=useMutation({mutationFn:(id:string)=>api(`/posts/admin/${id}`,{method:'DELETE'}),onSuccess:()=>{setDeleting(null);void cache.invalidateQueries({queryKey:['posts']});toast.success(l('تم الحذف','Deleted'))}})
- return <div className="space-y-5 p-4 lg:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">{l('المقالات والأخبار','Articles & news')}</h1><p className="mt-1 text-sm text-muted-foreground">{l('إدارة المدونة والأخبار بالعربية والإنجليزية','Manage the bilingual blog and hospital news')}</p></div><div className="flex gap-2"><Button render={<Link to="/content/posts/new"/>}><Plus className="size-4"/>{l('إضافة منشور','New post')}</Button></div></div>
- <Input aria-label={l('بحث','Search posts')} placeholder={l('ابحث عن عنوان…','Search titles…')} value={q} onChange={e=>{setQ(e.target.value);setPage(1)}} className="max-w-md"/>
- {query.isPending?<Loader2 className="animate-spin"/>:query.isError?<p role="alert">{query.error.message}</p>:<><div className="divide-y rounded-xl border">{query.data.data.length===0?<p className="p-8 text-center">{l('لا توجد منشورات. أضف أول منشور.','No posts yet. Create your first post.')}</p>:query.data.data.map(post=><div key={post.id} className="flex flex-wrap items-center justify-between gap-4 p-4"><Link to={`/content/posts/${post.id}`} className="min-w-0 flex-1"><h2 className="font-semibold">{l(post.titleAr,post.titleEn)}</h2><p className="mt-1 text-sm text-muted-foreground">{post.type==='article'?l('مقال / مدونة','Article / blog'):l('خبر','News')} · {post.status==='published'?l('منشور','Published'):post.status==='archived'?l('مؤرشف','Archived'):l('مسودة','Draft')}</p></Link><Button variant="outline" render={<Link to={`/content/posts/${post.id}`}/>}>{l('تعديل','Edit')}</Button><Button variant="ghost" onClick={()=>{remove.reset();setDeleting(post)}}>{l('حذف','Delete')}</Button></div>)}</div><Pager page={page} total={query.data.total} onChange={setPage}/></>}
- <AlertDialog open={!!deleting} onOpenChange={open=>!open&&!remove.isPending&&setDeleting(null)}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{l('حذف المنشور؟','Delete this post?')}</AlertDialogTitle><AlertDialogDescription>{l('سيتم حذف المنشور نهائياً. يمكنك أرشفته من المحرر بدلاً من ذلك.','This permanently deletes the post. You can archive it from the editor instead.')}</AlertDialogDescription></AlertDialogHeader>{remove.isError&&<p role="alert">{remove.error.message}</p>}<AlertDialogFooter><AlertDialogCancel disabled={remove.isPending}>{l('إلغاء','Cancel')}</AlertDialogCancel><AlertDialogAction disabled={remove.isPending} onClick={e=>{e.preventDefault();if(deleting)remove.mutate(deleting.id)}}>{l('حذف','Delete')}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div>
+ const l=useCopy(); const [page,setPage]=useState(1); const [q,setQ]=useState(''); const [type,setType]=useState<'article'|'news'>('article')
+ const [deleting,setDeleting]=useState<{id:string}|null>(null); const cache=useQueryClient()
+ const searching=q.trim().length>0
+ const query=useQuery({queryKey:['posts',page,q],queryFn:()=>api<Page<Post>>(`/posts/admin/?page=${page}&limit=12&q=${encodeURIComponent(q)}`),enabled:searching})
+ const ordering=useOrdering('posts',[['posts']]); const drag=useRowDrag(ordering)
+ const ordered=ordering.inGroup(type)
+ const remove=useMutation({mutationFn:(id:string)=>api(`/posts/admin/${id}`,{method:'DELETE'}),onSuccess:()=>{setDeleting(null);void cache.invalidateQueries({queryKey:['posts']});void cache.invalidateQueries({queryKey:['ordering','posts']});toast.success(l('تم الحذف','Deleted'))}})
+ const statusText=(st?:string|null)=>st==='published'?l('منشور','Published'):st==='archived'?l('مؤرشف','Archived'):l('مسودة','Draft')
+ const actions=(id:string)=><div className="flex shrink-0 gap-1" onClick={e=>e.stopPropagation()}><Button variant="outline" size="sm" render={<Link to={`/content/posts/${id}`}/>}>{l('تعديل','Edit')}</Button><Button variant="ghost" size="sm" onClick={()=>{remove.reset();setDeleting({id})}}>{l('حذف','Delete')}</Button></div>
+ return <div className="space-y-5 p-4 lg:p-6">
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">{l('المقالات والأخبار','Articles & news')}</h1><p className="mt-1 text-sm text-muted-foreground">{l('إدارة المدونة والأخبار — الترتيب هنا هو نفس ترتيب العرض على الموقع','Manage the blog and news — the order here is the order on the website')}</p></div><Button render={<Link to="/content/posts/new"/>}><Plus className="size-4"/>{l('إضافة منشور','New post')}</Button></div>
+  <div className="flex flex-wrap items-center gap-3">
+   <div role="tablist" className="inline-flex rounded-lg border p-1">{(['article','news'] as const).map(k=><button key={k} role="tab" type="button" aria-selected={!searching&&type===k} onClick={()=>{setType(k);setQ('')}} className={cn('rounded-md px-4 py-1.5 text-sm font-semibold transition-colors',!searching&&type===k?'bg-primary text-primary-foreground':'text-muted-foreground hover:text-foreground')}>{k==='article'?l('مقالات','Articles'):l('أخبار','News')}<span className="ms-2 tabular-nums opacity-80">{ordering.inGroup(k).length}</span></button>)}</div>
+   <Input aria-label={l('بحث','Search posts')} placeholder={l('ابحث عن عنوان…','Search titles…')} value={q} onChange={e=>{setQ(e.target.value);setPage(1)}} className="max-w-xs"/>
+  </div>
+  {searching ? (
+   query.isPending?<Loader2 className="animate-spin"/>:query.isError?<p role="alert">{query.error.message}</p>:<><div className="divide-y rounded-xl border">{query.data.data.length===0?<p className="p-8 text-center text-muted-foreground">{l('لا توجد نتائج','No results')}</p>:query.data.data.map(post=><div key={post.id} className="flex flex-wrap items-center justify-between gap-4 p-4"><Link to={`/content/posts/${post.id}`} className="min-w-0 flex-1"><h2 className="font-semibold">{l(post.titleAr,post.titleEn)}</h2><p className="mt-1 text-sm text-muted-foreground">{post.type==='article'?l('مقال / مدونة','Article / blog'):l('خبر','News')} · {statusText(post.status)}</p></Link>{actions(post.id)}</div>)}</div><Pager page={page} total={query.data.total} onChange={setPage}/></>
+  ) : ordering.isLoading ? <Loader2 className="animate-spin"/> : (
+   <div className="divide-y rounded-xl border">{ordered.length===0?<p className="p-8 text-center text-muted-foreground">{l('لا توجد منشورات. أضف أول منشور.','No posts yet. Create your first post.')}</p>:ordered.map(post=>{const rp=drag.rowProps(post.id);return <div key={post.id} {...rp} className={cn('flex items-center gap-3 p-3',rp.className)}>
+    <OrderCell id={post.id} ordering={ordering}/>
+    {post.image?<img src={post.image} alt="" className="size-12 shrink-0 rounded object-cover"/>:<span className="size-12 shrink-0 rounded bg-muted"/>}
+    <Link to={`/content/posts/${post.id}`} className="min-w-0 flex-1"><h2 className="truncate font-semibold">{l(post.labelAr,post.labelEn)}</h2><p className="mt-0.5 text-sm text-muted-foreground">{statusText(post.badge)}</p></Link>
+    {actions(post.id)}
+   </div>})}</div>
+  )}
+  <AlertDialog open={!!deleting} onOpenChange={open=>!open&&!remove.isPending&&setDeleting(null)}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{l('حذف المنشور؟','Delete this post?')}</AlertDialogTitle><AlertDialogDescription>{l('سيتم حذف المنشور نهائياً. يمكنك أرشفته من المحرر بدلاً من ذلك.','This permanently deletes the post. You can archive it from the editor instead.')}</AlertDialogDescription></AlertDialogHeader>{remove.isError&&<p role="alert">{remove.error.message}</p>}<AlertDialogFooter><AlertDialogCancel disabled={remove.isPending}>{l('إلغاء','Cancel')}</AlertDialogCancel><AlertDialogAction disabled={remove.isPending} onClick={e=>{e.preventDefault();if(deleting)remove.mutate(deleting.id)}}>{l('حذف','Delete')}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+ </div>
 }
 
 export function PostEditPage() {
@@ -55,7 +78,7 @@ function PostEditor({post}:{post?:Post}) {
  <div className="space-y-2"><Label htmlFor="post-category">{l('التصنيف','Category')}</Label><Select value={form.categoryId||'none'} onValueChange={v=>field('categoryId',v==='none'?'':(v??''))}><SelectTrigger id="post-category" className="w-full"><SelectValue>{form.categoryId?l(cats.data?.data.find(c=>c.id===form.categoryId)?.nameAr??'',cats.data?.data.find(c=>c.id===form.categoryId)?.nameEn??''):'—'}</SelectValue></SelectTrigger><SelectContent><SelectItem value="none">—</SelectItem>{(cats.data?.data??[]).map(c=><SelectItem key={c.id} value={c.id}>{l(c.nameAr,c.nameEn)}</SelectItem>)}</SelectContent></Select><p className="text-xs text-muted-foreground">{l('أدر التصنيفات من صفحة «تصنيفات المقالات».','Manage categories from the Post Categories page.')}</p></div>
  <div className="space-y-2"><Label htmlFor="post-type">{l('النوع','Type')}</Label><Select value={form.type} onValueChange={v=>v&&field('type',v)}><SelectTrigger id="post-type" className="w-full"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="article">{l('مقال / مدونة','Article / blog')}</SelectItem><SelectItem value="news">{l('خبر','News')}</SelectItem></SelectContent></Select></div>
  <div className="space-y-2"><Label htmlFor="post-status">{l('الحالة','Status')}</Label><Select value={form.status} onValueChange={v=>v&&field('status',v)}><SelectTrigger id="post-status" className="w-full"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="draft">{l('مسودة','Draft')}</SelectItem><SelectItem value="published">{l('منشور','Published')}</SelectItem><SelectItem value="archived">{l('مؤرشف','Archived')}</SelectItem></SelectContent></Select></div>
- <div className="space-y-2"><Label>{l('صورة الغلاف','Cover image')}</Label><ImageInput value={form.coverUrl} onChange={url=>field('coverUrl',url)}/></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isFeatured} onChange={e=>field('isFeatured',e.target.checked)}/>{l('منشور مميز (حتى ٤ منشورات)','Featured post (max 4)')}</label>
+ <div className="space-y-2"><Label>{l('صورة الغلاف','Cover image')}</Label><ImageInput spec={IMAGE_SPECS.postCover} value={form.coverUrl} onChange={url=>field('coverUrl',url)}/></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isFeatured} onChange={e=>field('isFeatured',e.target.checked)}/>{l('منشور مميز (حتى ٤ منشورات)','Featured post (max 4)')}</label>
  <p className="text-xs text-muted-foreground">{l('يجب إكمال اللغتين قبل النشر. المسودات لا تظهر على الموقع.','Complete both languages before publishing. Drafts stay off the public website.')}</p>
  {(validation||save.isError)&&<p role="alert" className="text-sm text-destructive">{validation||save.error?.message}</p>}<Button type="submit" disabled={save.isPending} className="w-full">{save.isPending&&<Loader2 className="size-4 animate-spin"/>}{l('حفظ المنشور','Save post')}</Button></aside></form></div>
 }

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import { api } from '@/api/client'
@@ -13,6 +13,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { RichTextEditor } from '@/components/shared/richtext-editor'
 import { ImageInput } from '@/components/shared/image-input'
+import { MedicalIconPicker } from '@/components/shared/icon-picker'
+import { IMAGE_SPECS } from '@/lib/image-specs'
 
 type Department = {
   id: string
@@ -24,6 +26,8 @@ type Department = {
   contentAr: string | null
   contentEn: string | null
   imageUrl: string | null
+  icon: string | null
+  kind: 'medical' | 'facility'
   sortOrder: number
   status: 'draft' | 'published' | 'archived'
   doctorsCount?: number
@@ -40,7 +44,8 @@ type DeptForm = {
   contentAr: string
   contentEn: string
   imageUrl: string
-  sortOrder: string
+  icon: string | null
+  kind: 'medical' | 'facility'
   status: string
 }
 
@@ -53,7 +58,8 @@ const emptyForm: DeptForm = {
   contentAr: '',
   contentEn: '',
   imageUrl: '',
-  sortOrder: '0',
+  icon: null,
+  kind: 'medical',
   status: 'published',
 }
 
@@ -79,12 +85,13 @@ function DepartmentEditor({ editing }: { editing: Department | null }) {
   const queryClient = useQueryClient()
   const [tab, setTab] = useState<'ar' | 'en'>('ar')
   const [error, setError] = useState<string | null>(null)
+  const [params] = useSearchParams()
   const [form, setForm] = useState<DeptForm>(() => editing ? {
     slug: editing.slug, nameAr: editing.nameAr, nameEn: editing.nameEn,
     descriptionAr: editing.descriptionAr ?? '', descriptionEn: editing.descriptionEn ?? '',
     contentAr: editing.contentAr ?? '', contentEn: editing.contentEn ?? '',
-    imageUrl: editing.imageUrl ?? '', sortOrder: String(editing.sortOrder), status: editing.status,
-  } : { ...emptyForm })
+    imageUrl: editing.imageUrl ?? '', icon: editing.icon, kind: editing.kind ?? 'medical', status: editing.status,
+  } : { ...emptyForm, kind: params.get('kind') === 'facility' ? 'facility' : 'medical' })
   const saveMutation = useMutation({
     mutationFn: async () => {
       const payload = {
@@ -96,7 +103,8 @@ function DepartmentEditor({ editing }: { editing: Department | null }) {
         contentAr: form.contentAr,
         contentEn: form.contentEn,
         imageUrl: form.imageUrl,
-        sortOrder: Number(form.sortOrder) || 0,
+        icon: form.icon,
+        kind: form.kind,
         status: form.status,
       }
       return editing
@@ -114,7 +122,7 @@ function DepartmentEditor({ editing }: { editing: Department | null }) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['departments'] })
       toast.success(t('toast.saved'))
-      navigate('/departments')
+      navigate(form.kind === 'facility' ? '/departments?kind=facility' : '/departments')
     },
     onError: (e: Error) => { setError(e.message); toast.error(e.message) },
   })
@@ -130,7 +138,7 @@ function DepartmentEditor({ editing }: { editing: Department | null }) {
     published: t('departments.published'), draft: t('departments.draft'), archived: t('departments.archived'),
   }
   return <div className="mx-auto w-full max-w-6xl space-y-5 p-3 lg:p-6">
-    <div className="flex items-center gap-3"><Button variant="outline" size="icon" disabled={saveMutation.isPending} onClick={() => navigate('/departments')} aria-label={t('departments.title')}><ArrowLeft className="size-4 rtl:rotate-180" /></Button><div><p className="text-sm text-muted-foreground">{t('departments.title')}</p><h1 className="text-2xl font-bold">{editing ? t('departments.edit') : t('departments.add')}</h1></div></div>
+    <div className="flex items-center gap-3"><Button variant="outline" size="icon" disabled={saveMutation.isPending} onClick={() => navigate(form.kind === 'facility' ? '/departments?kind=facility' : '/departments')} aria-label={t('departments.title')}><ArrowLeft className="size-4 rtl:rotate-180" /></Button><div><p className="text-sm text-muted-foreground">{t('departments.title')}</p><h1 className="text-2xl font-bold">{editing ? t('departments.edit') : t('departments.add')}</h1></div></div>
           <form onSubmit={onSubmit} className="space-y-6 rounded-xl border bg-card p-4 sm:p-6">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">
@@ -145,12 +153,15 @@ function DepartmentEditor({ editing }: { editing: Department | null }) {
                 <p className="text-xs text-muted-foreground">{t('postCategories.slugAuto')}</p>
               </div>
               <div className="space-y-2">
-                <Label>{t('faqs.sortOrder')}</Label>
-                <Input
-                  type="number"
-                  value={form.sortOrder}
-                  onChange={(e) => setForm((f) => ({ ...f, sortOrder: e.target.value }))}
-                />
+                <Label>{t('departments.kind')}</Label>
+                <Select value={form.kind} onValueChange={(v) => setForm((f) => ({ ...f, kind: v === 'facility' ? 'facility' : 'medical' }))}>
+                  <SelectTrigger className="w-full"><SelectValue>{t(form.kind === 'facility' ? 'departments.kindFacility' : 'departments.kindMedical')}</SelectValue></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="medical" label={t('departments.kindMedical')}>{t('departments.kindMedical')}</SelectItem>
+                    <SelectItem value="facility" label={t('departments.kindFacility')}>{t('departments.kindFacility')}</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">{t(form.kind === 'facility' ? 'departments.kindFacilityHint' : 'departments.kindMedicalHint')}</p>
               </div>
               <div className="space-y-2">
                 <Label>{t('departments.status')}</Label>
@@ -174,6 +185,12 @@ function DepartmentEditor({ editing }: { editing: Department | null }) {
                 <Label>{t('departments.nameEn')}</Label>
                 <Input dir="ltr" required value={form.nameEn} onChange={(e) => setForm((f) => ({ ...f, nameEn: e.target.value, slug: slugify(e.target.value || f.nameAr) }))} />
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>{t('iconPicker.label')}</Label>
+              <p className="text-xs text-muted-foreground">{t('iconPicker.hint')}</p>
+              <MedicalIconPicker value={form.icon} onChange={(icon) => setForm((f) => ({ ...f, icon }))} />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -232,6 +249,7 @@ function DepartmentEditor({ editing }: { editing: Department | null }) {
             <div className="space-y-2">
               <Label>{t('departments.image')}</Label>
               <ImageInput
+                spec={IMAGE_SPECS.department}
                 value={form.imageUrl}
                 onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))}
               />

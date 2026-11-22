@@ -230,7 +230,7 @@ h1, h2, h3, h4, h5, h6 {
 .contact-send-button { grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:12px; min-height:50px; padding:12px 20px; border-radius:8px; background:#293e34; color:white; font-size:16px; font-weight:600; transition:background .2s; }
 .contact-send-button:hover { background:#3b5547; }
 .contact-send-button:disabled { opacity:.6; }
-.contact-location { display:grid; grid-template-columns:.8fr 1.2fr; padding-block:0; scroll-margin-top:90px; }
+.contact-location { display:grid; grid-template-columns:.8fr 1.2fr; padding-top:72px; padding-bottom:0; scroll-margin-top:90px; }
 .contact-location-copy { background:#273c32; color:white; padding:44px 36px; border-radius:16px 0 0 16px; display:flex; flex-direction:column; align-items:flex-start; }
 .contact-location-copy .contact-eyebrow { color:#e1c58e; }
 .contact-location-copy > p:not(.contact-eyebrow) { color:#d7e0d7; line-height:1.8; margin-top:20px; font-size:16px; }
@@ -265,7 +265,7 @@ h1, h2, h3, h4, h5, h6 {
   .contact-form-card { order:-1; padding:24px 20px; }
   .contact-sidebar { padding-top:0; }
   .contact-sidebar > h2,.contact-location h2,.contact-faq h2 { font-size:29px; }
-  .contact-location { grid-template-columns:1fr; }
+  .contact-location { grid-template-columns:1fr; padding-top:40px; }
   .contact-location-copy, [dir=rtl] .contact-location-copy { border-radius:14px 14px 0 0; padding:30px 25px; }
   .contact-map, [dir=rtl] .contact-map { border-radius:0 0 14px 14px; min-height:300px; }
   .contact-faq { grid-template-columns:1fr; gap:26px; padding-block:40px; }
@@ -766,3 +766,17 @@ body { overscroll-behavior-y:none; }
 .hospital-directory-content > .directory-filter-bar { padding-top:0; }
 
 .booking-draft-status { margin-top:10px; font-size:11px; line-height:1.6; color:#707569; }
+
+/* Department / hospital-unit icon tiles — one icon per specialty, laid out as a compact grid. */
+.dept-tiles { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; list-style:none; padding:0; margin:0; }
+.dept-tile { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px; padding:26px 14px 22px; text-align:center; background:white; border:1px solid #e8dece; border-radius:8px; transition:transform 200ms ease,border-color 200ms ease,box-shadow 200ms ease; }
+.dept-tile-icon { display:grid; place-items:center; width:76px; height:76px; border-radius:999px; background:#f6ecdc; color:#8a6c33; transition:background-color 200ms ease,color 200ms ease; }
+.dept-tile-name { font-size:16px; font-weight:700; line-height:1.5; color:#2b2418; }
+.dept-tile:hover,.dept-tile:focus-visible { border-color:#d4ae6e; box-shadow:0 12px 30px #8a6c3314; }
+.dept-tile:hover .dept-tile-icon,.dept-tile:focus-visible .dept-tile-icon { background:#8a6c33; color:white; }
+@media(hover:hover) { .dept-tile:hover { transform:translateY(-3px); } }
+@media(max-width:1100px) { .dept-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:860px) { .dept-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } }
+@media(max-width:540px) { .dept-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .dept-tile { padding:20px 10px 16px; gap:10px; } .dept-tile-icon { width:62px; height:62px; } .dept-tile-name { font-size:14.5px; } }
+@media(prefers-reduced-motion:reduce) { .dept-tile,.dept-tile-icon { transition:none; } .dept-tile:hover { transform:none; } }
+.dept-detail-icon { display:grid; place-items:center; aspect-ratio:2.4; border-radius:8px; background:linear-gradient(135deg,#fcf7ed,#f1dfbd); color:#8a6c33; margin-bottom:28px; }

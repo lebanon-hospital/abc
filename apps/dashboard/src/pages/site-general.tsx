@@ -1,6 +1,8 @@
 import { useI18n } from '@/lib/i18n'
 import { siteUrl, useSiteSection } from '@/lib/site-settings'
-import { BilingualField, EditorSection, EditorShell, TextField } from '@/components/site-editor/editor'
+import { BilingualField, EditorSection, EditorShell, SiteImageInput, TextField } from '@/components/site-editor/editor'
+import { IMAGE_SPECS } from '@/lib/image-specs'
+import { Label } from '@/components/ui/label'
 
 /** Site-wide identity, contact details, social links and SEO defaults. */
 export function SiteGeneralPage() {
@@ -15,9 +17,11 @@ export function SiteGeneralPage() {
       viewUrl={siteUrl('/contact', locale)}
       sections={[
         { id: 'identity', label: t('siteGeneral.identity') },
+        { id: 'branding', label: t('siteGeneral.branding') },
         { id: 'contact', label: t('siteGeneral.contact') },
         { id: 'social', label: t('siteGeneral.social') },
         { id: 'seo', label: t('siteGeneral.seo') },
+        { id: 'blog-promo', label: t('siteGeneral.blogPromo') },
       ]}
       state={s}
     >
@@ -25,6 +29,19 @@ export function SiteGeneralPage() {
         <>
           <EditorSection id="identity" title={t('siteGeneral.identity')} description={t('siteGeneral.identityHint')}>
             <BilingualField label={t('siteGeneral.name')} value={d.name} onChange={(name) => s.patch({ name })} />
+          </EditorSection>
+
+          <EditorSection id="branding" title={t('siteGeneral.branding')} description={t('siteGeneral.brandingHint')}>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>{t('siteGeneral.logo')}</Label>
+                <SiteImageInput spec={IMAGE_SPECS.logo} value={d.branding.logo} onChange={(logo) => s.patchIn('branding', { logo })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>{t('siteGeneral.favicon')}</Label>
+                <SiteImageInput spec={IMAGE_SPECS.favicon} value={d.branding.favicon} onChange={(favicon) => s.patchIn('branding', { favicon })} />
+              </div>
+            </div>
           </EditorSection>
 
           <EditorSection id="contact" title={t('siteGeneral.contact')} description={t('siteGeneral.contactHint')}>
@@ -61,6 +78,15 @@ export function SiteGeneralPage() {
               value={d.seo.description}
               onChange={(description) => s.patchIn('seo', { description })}
             />
+          </EditorSection>
+
+          <EditorSection id="blog-promo" title={t('siteGeneral.blogPromo')} description={t('siteGeneral.blogPromoHint')}>
+            <div className="max-w-md space-y-1.5">
+              <Label>{t('siteEditor.image')}</Label>
+              <SiteImageInput spec={IMAGE_SPECS.blogPromo} value={d.blogPromo.image} onChange={(image) => s.patchIn('blogPromo', { image })} />
+            </div>
+            <BilingualField label={t('siteEditor.eyebrow')} value={d.blogPromo.eyebrow} onChange={(eyebrow) => s.patchIn('blogPromo', { eyebrow })} />
+            <BilingualField label={t('siteEditor.heading')} value={d.blogPromo.title} onChange={(title) => s.patchIn('blogPromo', { title })} />
           </EditorSection>
         </>
       )}

@@ -5,6 +5,7 @@ import { emptyL, siteUrl, useSiteSection, type HighlightItem } from '@/lib/site-
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BilingualField, EditorSection, EditorShell, IconSelect, ListEditor, SiteImageInput } from '@/components/site-editor/editor'
+import { IMAGE_SPECS } from '@/lib/image-specs'
 
 /** Homepage sections below the hero slider. */
 export function SiteHomePage() {
@@ -64,7 +65,7 @@ export function SiteHomePage() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>{t('siteEditor.image')}</Label>
-                <SiteImageInput value={d.about.image} onChange={(image) => s.patchIn('about', { image })} />
+                <SiteImageInput spec={IMAGE_SPECS.homeAbout} value={d.about.image} onChange={(image) => s.patchIn('about', { image })} />
               </div>
               <BilingualField label={t('siteHome.badge')} hint={t('siteHome.badgeHint')} value={d.about.badge} onChange={(badge) => s.patchIn('about', { badge })} />
             </div>
@@ -80,9 +81,9 @@ export function SiteHomePage() {
               <div className="max-w-40 space-y-1.5">
                 <Label htmlFor={`${key}-count`}>{t('siteHome.count')}</Label>
                 <Input
-                  id={`${key}-count`} type="number" min={1} max={12}
+                  id={`${key}-count`} type="number" min={1} max={20}
                   value={d[key].count}
-                  onChange={(e) => s.patchIn(key, { count: Math.min(12, Math.max(1, Number(e.target.value) || 1)) })}
+                  onChange={(e) => s.patchIn(key, { count: Math.min(20, Math.max(1, Number(e.target.value) || 1)) })}
                 />
               </div>
             </EditorSection>

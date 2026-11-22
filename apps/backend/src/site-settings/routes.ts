@@ -5,6 +5,7 @@ import { db } from '../db/client'
 import { siteSettings } from '../db/schema'
 import { authGuard, requireRoles } from '../auth/middleware'
 import { recordAudit } from '../lib/audit'
+import { resolveMapsLink } from './maps'
 import { SETTING_KEYS, defaults, resolveSetting, settingSchemas, type SettingKey, type SiteSettingsValue } from './content'
 
 type Env = { Variables: { user: { id: string; username: string; role: 'admin' | 'call_center' | 'marketer' } } }
@@ -67,6 +68,20 @@ router.openapi(createRoute({
   }
   const user = c.get('user')
   const value = parsed.data as Record<string, unknown>
+  if (key === 'contact') {
+    const location = (value as SiteSettingsValue['contact']).location
+    const [stored] = await db.select().from(siteSettings).where(eq(siteSettings.key, 'contact')).limit(1)
+    const prev = resolveSetting('contact', stored?.value).location
+    if (location.mapUrl === prev.mapUrl && prev.mapQuery) {
+      location.mapQuery = prev.mapQuery
+    } else {
+      try {
+        location.mapQuery = (await resolveMapsLink(location.mapUrl)).query
+      } catch (e) {
+        return c.json({ error: (e as Error).message }, 400)
+      }
+    }
+  }
   const [row] = await db.insert(siteSettings)
     .values({ key, value, updatedBy: user.id, updatedAt: new Date() })
     .onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedBy: user.id, updatedAt: new Date() } })

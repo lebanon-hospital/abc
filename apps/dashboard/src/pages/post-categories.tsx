@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ellipsis, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '@/api/client'
+import { OrderCell, useOrdering, useRowDrag } from '@/components/shared/inline-order'
 import { useI18n } from '@/lib/i18n'
 import { slugify } from '@/lib/slugify'
 import { toast } from 'sonner'
@@ -111,23 +112,27 @@ export function PostCategoriesPage() {
     saveMutation.mutate()
   }
 
-  const rows = listQuery.data?.data ?? []
+  const ordering = useOrdering('post-categories', [['post-categories']])
+  const drag = useRowDrag(ordering)
+  const rows = ordering.sortRows(listQuery.data?.data ?? [])
 
   return (
     <div className="space-y-4 p-3 lg:p-4">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-xl font-bold sm:text-2xl">{t('postCategories.title')}</h1>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          {t('postCategories.add')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            {t('postCategories.add')}
+          </Button>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
         <Table className="min-w-160">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-10">#</TableHead>
+              <TableHead className="w-24">{t('reorder.order')}</TableHead>
               <TableHead>{t('postCategories.nameAr')}</TableHead>
               <TableHead>{t('postCategories.nameEn')}</TableHead>
               <TableHead dir="ltr">{t('postCategories.slug')}</TableHead>
@@ -151,8 +156,8 @@ export function PostCategoriesPage() {
               </TableRow>
             ) : (
               rows.map((cat) => (
-                <TableRow key={cat.id}>
-                  <TableCell className="text-muted-foreground">{cat.sortOrder}</TableCell>
+                <TableRow key={cat.id} {...drag.rowProps(cat.id)}>
+                  <TableCell><OrderCell id={cat.id} ordering={ordering} /></TableCell>
                   <TableCell dir="rtl" className="font-medium">{cat.nameAr}</TableCell>
                   <TableCell dir="ltr">{cat.nameEn}</TableCell>
                   <TableCell dir="ltr" className="text-muted-foreground">{cat.slug}</TableCell>
@@ -203,11 +208,6 @@ export function PostCategoriesPage() {
                 <Input dir="ltr" maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={form.slug}
                   onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
                   placeholder={t('postCategories.slugAuto')} />
-              </div>
-              <div className="space-y-2">
-                <Label>{t('faqs.sortOrder')}</Label>
-                <Input type="number" value={form.sortOrder}
-                  onChange={(e) => setForm((f) => ({ ...f, sortOrder: e.target.value }))} />
               </div>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}

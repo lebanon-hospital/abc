@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ellipsis, Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '@/api/client'
+import { MedicalIcon } from '@/lib/medical-icons'
+import { cn } from '@/lib/utils'
+import { OrderCell, useOrdering, useRowDrag } from '@/components/shared/inline-order'
 import { useI18n } from '@/lib/i18n'
 import { toast } from 'sonner'
 import {
@@ -29,6 +32,8 @@ type Department = {
   contentAr: string | null
   contentEn: string | null
   imageUrl: string | null
+  icon: string | null
+  kind: 'medical' | 'facility'
   sortOrder: number
   status: 'draft' | 'published' | 'archived'
   doctorsCount?: number
@@ -39,6 +44,8 @@ export function DepartmentsPage() {
   const queryClient = useQueryClient()
 
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const kind = params.get('kind') === 'facility' ? 'facility' : 'medical'
   const [deleting, setDeleting] = useState<Department | null>(null)
 
   const listQuery = useQuery({
@@ -57,10 +64,14 @@ export function DepartmentsPage() {
     onError: (e: Error) => toast.error(e.message),
   })
 
-  function openCreate() { navigate('/departments/new') }
+  function openCreate() { navigate(`/departments/new?kind=${kind}`) }
   function openEdit(dept: Department) { navigate(`/departments/${dept.id}/edit`) }
 
-  const rows = listQuery.data?.data ?? []
+  const all = listQuery.data?.data ?? []
+  const ordering = useOrdering('departments', [['departments']])
+  const drag = useRowDrag(ordering)
+  const rows = ordering.sortRows(all.filter((d) => (d.kind ?? 'medical') === kind))
+  const counts = { medical: all.filter((d) => d.kind !== 'facility').length, facility: all.filter((d) => d.kind === 'facility').length }
   const statusLabel: Record<string, string> = {
     published: t('departments.published'),
     draft: t('departments.draft'),
@@ -69,23 +80,41 @@ export function DepartmentsPage() {
 
   return (
     <div className="space-y-4 p-3 lg:p-4">
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-xl font-bold sm:text-2xl">{t('departments.title')}</h1>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          {t('departments.add')}
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-xl font-bold sm:text-2xl">{t('departments.title')}</h1>
+          <p className="text-sm text-muted-foreground">{t(kind === 'facility' ? 'departments.kindFacilityHint' : 'departments.kindMedicalHint')}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            {t(kind === 'facility' ? 'departments.addFacility' : 'departments.add')}
+          </Button>
+        </div>
+      </div>
+
+      <div role="tablist" className="inline-flex rounded-lg border p-1">
+        {(['medical', 'facility'] as const).map((k) => (
+          <button key={k} role="tab" type="button" aria-selected={kind === k}
+            onClick={() => setParams(k === 'medical' ? {} : { kind: k }, { replace: true })}
+            className={cn('rounded-md px-4 py-1.5 text-sm font-semibold transition-colors',
+              kind === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+            {t(k === 'facility' ? 'departments.kindFacility' : 'departments.kindMedical')}
+            <span className="ms-2 rounded-full bg-background/20 px-1.5 text-xs tabular-nums">{counts[k]}</span>
+          </button>
+        ))}
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
         <Table className="min-w-160">
           <TableHeader>
             <TableRow>
+              <TableHead className="w-24">{t('reorder.order')}</TableHead>
+              <TableHead className="w-14" />
               <TableHead>{t('departments.nameAr')}</TableHead>
               <TableHead>{t('departments.nameEn')}</TableHead>
               <TableHead>Slug</TableHead>
               <TableHead>{t('departments.doctorsCount')}</TableHead>
-              <TableHead>{t('faqs.sortOrder')}</TableHead>
               <TableHead>{t('departments.status')}</TableHead>
               <TableHead className="w-12" />
             </TableRow>
@@ -94,25 +123,30 @@ export function DepartmentsPage() {
             {listQuery.isLoading ? (
               [...Array(3)].map((_, i) => (
                 <TableRow key={i}>
-                  {[...Array(7)].map((_, j) => (
+                  {[...Array(8)].map((_, j) => (
                     <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>
                   ))}
                 </TableRow>
               ))
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
                   {t('departments.none')}
                 </TableCell>
               </TableRow>
             ) : (
               rows.map((dept) => (
-                <TableRow key={dept.id} className="cursor-pointer" onClick={() => openEdit(dept)}>
+                <TableRow key={dept.id} {...drag.rowProps(dept.id)} className={cn('cursor-pointer', drag.rowProps(dept.id).className)} onClick={() => openEdit(dept)}>
+                  <TableCell><OrderCell id={dept.id} ordering={ordering} /></TableCell>
+                  <TableCell>
+                    <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary" title={dept.icon ?? undefined}>
+                      <MedicalIcon name={dept.icon} size={22} />
+                    </span>
+                  </TableCell>
                   <TableCell className="font-medium" dir="rtl">{dept.nameAr}</TableCell>
                   <TableCell dir="ltr">{dept.nameEn}</TableCell>
                   <TableCell className="text-muted-foreground" dir="ltr">{dept.slug}</TableCell>
                   <TableCell>{dept.doctorsCount ?? 0}</TableCell>
-                  <TableCell>{dept.sortOrder}</TableCell>
                   <TableCell>
                     <Badge variant={dept.status === 'published' ? 'default' : 'secondary'}>
                       {statusLabel[dept.status]}

@@ -108,12 +108,16 @@ export const departments = pgTable(
     contentAr: text('content_ar'), // rich HTML from the TipTap editor
     contentEn: text('content_en'),
     imageUrl: text('image_url'),
+    /** Key from lib/medical-icons.ts; NULL → generic stethoscope. */
+    icon: text('icon'),
+    /** 'medical' = specialty (Departments page, booking, doctor filters); 'facility' = hospital unit (Hospital Units page). */
+    kind: text('kind').default('medical').notNull(),
     sortOrder: integer('sort_order').default(0).notNull(),
     status: text('status').default('published').notNull(), // draft | published | archived
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [index('departments_sort_idx').on(table.sortOrder)],
+  (table) => [index('departments_sort_idx').on(table.sortOrder), index('departments_kind_idx').on(table.kind, table.sortOrder)],
 )
 
 export type Department = typeof departments.$inferSelect
@@ -296,11 +300,13 @@ export const posts = pgTable('posts', {
   seoDescriptionEn: text('seo_description_en').notNull().default(''),
   coverUrl: text('cover_url'),
   isFeatured: boolean('is_featured').notNull().default(false),
+  /** Manual position set from the dashboard; 0 = unsorted (newest first, above sorted items). */
+  sortOrder: integer('sort_order').notNull().default(0),
   status: text('status').notNull().default('draft'),
   publishedAt: timestamp('published_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
-}, (table) => [index('posts_publication_idx').on(table.status, table.type, table.publishedAt)])
+}, (table) => [index('posts_publication_idx').on(table.status, table.type, table.publishedAt), index('posts_sort_idx').on(table.type, table.sortOrder)])
 
 
 /**

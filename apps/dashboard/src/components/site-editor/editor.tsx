@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { formatDateTime } from '@/lib/format'
 import { ICONS, siteAssetUrl, type IconName, type L } from '@/lib/site-settings'
 import { ImageInput } from '@/components/shared/image-input'
+import type { ImageSpec } from '@/lib/image-specs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -355,6 +356,6 @@ export function ListEditor<T>({ items, onChange, create, itemLabel, render, addL
 }
 
 /** ImageInput that can preview website-relative paths such as `/about/opening.jpg`. */
-export function SiteImageInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <ImageInput value={siteAssetUrl(value)} onChange={onChange} />
+export function SiteImageInput({ value, onChange, spec }: { value: string; onChange: (v: string) => void; spec?: ImageSpec }) {
+  return <ImageInput value={siteAssetUrl(value)} onChange={onChange} spec={spec} />
 }

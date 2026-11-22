@@ -2,6 +2,8 @@ import React, { useState, type FormEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ellipsis, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '@/api/client'
+import { OrderCell, useOrdering, useRowDrag } from '@/components/shared/inline-order'
+import { cn } from '@/lib/utils'
 import { useI18n } from '@/lib/i18n'
 import { toast } from 'sonner'
 import {
@@ -9,7 +11,6 @@ import {
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
@@ -147,7 +148,9 @@ export function FaqsPage() {
     saveMutation.mutate()
   }
 
-  const rows = faqsQuery.data?.data ?? []
+  const ordering = useOrdering('faqs', [['faqs']])
+  const drag = useRowDrag(ordering)
+  const rows = ordering.sortRows(faqsQuery.data?.data ?? [])
   const dir = useI18n().dir
 
   // group FAQs by page, each section gets its own table sorted by order
@@ -160,10 +163,12 @@ export function FaqsPage() {
     <div className="space-y-4 p-3 lg:p-4">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-xl font-bold sm:text-2xl">{t('faqs.title')}</h1>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          {t('faqs.add')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            {t('faqs.add')}
+          </Button>
+        </div>
       </div>
 
       {faqsQuery.isLoading ? (
@@ -195,7 +200,7 @@ export function FaqsPage() {
               <Table className="min-w-160">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-10">#</TableHead>
+                    <TableHead className="w-24">{t('reorder.order')}</TableHead>
                     <TableHead>{t('faqs.questionAr')}</TableHead>
                     <TableHead>{t('faqs.questionEn')}</TableHead>
                     <TableHead>{t('faqs.active')}</TableHead>
@@ -206,12 +211,13 @@ export function FaqsPage() {
                   {section.faqs.map((faq) => (
                     <React.Fragment key={faq.id}>
                     <TableRow
-                      className="cursor-pointer"
+                      {...drag.rowProps(faq.id)}
+                      className={cn('cursor-pointer', drag.rowProps(faq.id).className)}
                       onClick={() =>
                         setExpanded((prev) => (prev === faq.id ? null : faq.id))
                       }
                     >
-                      <TableCell className="text-muted-foreground">{faq.sortOrder}</TableCell>
+                      <TableCell><OrderCell id={faq.id} ordering={ordering} /></TableCell>
                       <TableCell className="max-w-64 truncate" dir="rtl">{faq.questionAr}</TableCell>
                       <TableCell className="max-w-64 truncate" dir="ltr">{faq.questionEn}</TableCell>
                       <TableCell>
@@ -280,14 +286,6 @@ export function FaqsPage() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>{t('faqs.sortOrder')}</Label>
-                <Input
-                  type="number"
-                  value={form.sortOrder}
-                  onChange={(e) => setForm((f) => ({ ...f, sortOrder: e.target.value }))}
-                />
               </div>
             </div>
 

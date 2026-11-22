@@ -1,6 +1,6 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { validationHook } from '../lib/validation-hook'
-import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, inArray, ne, or, sql, type SQL } from 'drizzle-orm'
 import { db } from '../db/client'
 import { postCategories, posts } from '../db/schema'
 import { authGuard, requireRoles } from '../auth/middleware'
@@ -36,14 +36,14 @@ router.openapi(createRoute({ method: 'get', path: '/', tags: ['posts'], summary:
   }
   if (q) clauses.push(or(ilike(locale === 'ar' ? posts.titleAr : posts.titleEn, `%${q}%`), ilike(locale === 'ar' ? posts.excerptAr : posts.excerptEn, `%${q}%`))!)
   const where = and(...clauses)
-  const [rows, [total]] = await Promise.all([db.select({ post: posts, catName: catLocale(locale) }).from(posts).leftJoin(postCategories, eq(posts.categoryId, postCategories.id)).where(where).orderBy(desc(posts.publishedAt), desc(posts.id)).limit(limit).offset((page-1)*limit), db.select({ count: sql<number>`count(*)::int` }).from(posts).where(where)])
+  const [rows, [total]] = await Promise.all([db.select({ post: posts, catName: catLocale(locale) }).from(posts).leftJoin(postCategories, eq(posts.categoryId, postCategories.id)).where(where).orderBy(asc(posts.sortOrder), desc(posts.publishedAt), desc(posts.id)).limit(limit).offset((page-1)*limit), db.select({ count: sql<number>`count(*)::int` }).from(posts).where(where)])
   return c.json({ data: rows.map(({ post: p, catName }) => localize(p, locale, false, catName)), total: total.count, page, limit })
 })
 
 // Admin routes precede /:slug and protect reads as well as writes.
 router.openapi(createRoute({ method:'get', path:'/featured', tags:['posts'], summary:'Featured posts (up to 4, public)', request:{query:localeQuery}, responses:{200:{description:'Featured posts'}} }), async c => {
   const {locale}=c.req.valid('query')
-  const rows=await db.select({ post: posts, catName: catLocale(locale) }).from(posts).leftJoin(postCategories, eq(posts.categoryId, postCategories.id)).where(and(eq(posts.status,'published'),eq(posts.isFeatured,true))).orderBy(desc(posts.publishedAt)).limit(4)
+  const rows=await db.select({ post: posts, catName: catLocale(locale) }).from(posts).leftJoin(postCategories, eq(posts.categoryId, postCategories.id)).where(and(eq(posts.status,'published'),eq(posts.isFeatured,true))).orderBy(asc(posts.sortOrder), desc(posts.publishedAt)).limit(4)
   return c.json({data:rows.map(({post:p,catName})=>localize(p,locale,false,catName))})
 })
 

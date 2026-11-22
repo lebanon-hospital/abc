@@ -4,6 +4,7 @@ import { OpenAPIHono } from '@hono/zod-openapi'
 import type { Hono } from 'hono'
 import { swaggerUI } from '@hono/swagger-ui'
 import { validationHook } from './lib/validation-hook'
+import { revalidateWebsite } from './lib/revalidate-website'
 import health from './routes/health'
 import auth from './auth/routes'
 import users from './users/routes'
@@ -19,6 +20,7 @@ import posts from './posts/routes'
 import postCategories from './post-categories/routes'
 import hero from './hero/routes'
 import siteSettings from './site-settings/routes'
+import ordering from './ordering/routes'
 
 export const app = new OpenAPIHono({ defaultHook: validationHook })
 
@@ -27,6 +29,9 @@ app.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', {
   scheme: 'bearer',
   bearerFormat: 'JWT',
 })
+
+// tell the website to refresh after content changes (no-op unless WEBSITE_URL + REVALIDATE_SECRET are set)
+app.use('*', revalidateWebsite)
 
 app.route('/deployment', deployment)
 app.route('/stats', stats)
@@ -45,6 +50,7 @@ app.route('/posts', posts)
 app.route('/post-categories', postCategories)
 app.route('/hero-slides', hero)
 app.route('/site-settings', siteSettings)
+app.route('/ordering', ordering)
 
 export const openApiDocument = {
   openapi: '3.1.0',

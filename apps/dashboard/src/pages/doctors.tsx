@@ -3,6 +3,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useNavigate } from 'react-router-dom'
 import { Ellipsis, Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '@/api/client'
+import { OrderCell, useOrdering, useRowDrag } from '@/components/shared/inline-order'
+import { cn } from '@/lib/utils'
 import { useI18n } from '@/lib/i18n'
 import { toast } from 'sonner'
 import {
@@ -55,7 +57,9 @@ export function DoctorsPage() {
     },
   })
 
-  const rows = listQuery.data?.data ?? []
+  const ordering = useOrdering('doctors', [['doctors']])
+  const drag = useRowDrag(ordering)
+  const rows = ordering.sortRows(listQuery.data?.data ?? [])
   const statusLabel: Record<string, string> = {
     published: t('departments.published'),
     draft: t('departments.draft'),
@@ -66,16 +70,19 @@ export function DoctorsPage() {
     <div className="space-y-4 p-3 lg:p-4">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-xl font-bold sm:text-2xl">{t('doctors.title')}</h1>
-        <Button onClick={() => navigate('/doctors/new')}>
-          <Plus className="h-4 w-4" />
-          {t('doctors.add')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => navigate('/doctors/new')}>
+            <Plus className="h-4 w-4" />
+            {t('doctors.add')}
+          </Button>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
         <Table className="min-w-160">
           <TableHeader>
             <TableRow>
+              <TableHead className="w-24">{t('reorder.order')}</TableHead>
               <TableHead>{t('doctors.nameAr')}</TableHead>
               <TableHead>{t('doctors.nameEn')}</TableHead>
               <TableHead>{t('doctors.titleAr')}</TableHead>
@@ -88,20 +95,21 @@ export function DoctorsPage() {
             {listQuery.isLoading ? (
               [...Array(3)].map((_, i) => (
                 <TableRow key={i}>
-                  {[...Array(6)].map((_, j) => (
+                  {[...Array(7)].map((_, j) => (
                     <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>
                   ))}
                 </TableRow>
               ))
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
                   {t('doctors.none')}
                 </TableCell>
               </TableRow>
             ) : (
               rows.map((doc) => (
-                <TableRow key={doc.id} className="cursor-pointer" onClick={() => navigate(`/doctors/${doc.id}`)}>
+                <TableRow key={doc.id} {...drag.rowProps(doc.id)} className={cn('cursor-pointer', drag.rowProps(doc.id).className)} onClick={() => navigate(`/doctors/${doc.id}`)}>
+                  <TableCell><OrderCell id={doc.id} ordering={ordering} /></TableCell>
                   <TableCell className="font-medium" dir="rtl">{doc.nameAr}</TableCell>
                   <TableCell dir="ltr">{doc.nameEn}</TableCell>
                   <TableCell className="max-w-48 truncate" dir="rtl">{doc.titleAr ?? '—'}</TableCell>

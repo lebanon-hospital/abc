@@ -127,6 +127,20 @@
       "when": 1795376637349,
       "tag": "0017_site_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795377327484,
+      "tag": "0018_posts_sort_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795377665700,
+      "tag": "0019_department_icons_and_units",
+      "breakpoints": true
     }
   ]
 }

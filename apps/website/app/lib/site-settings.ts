@@ -19,6 +19,8 @@ export type GeneralSettings = {
   address: L
   social: { facebook: string; instagram: string; linkedin: string; youtube: string }
   seo: { description: L }
+  branding: { logo: string; favicon: string }
+  blogPromo: { image: string; eyebrow: L; title: L }
 }
 
 export type HomeSettings = {
@@ -36,7 +38,15 @@ export type AboutSettings = {
   cta: { visible: boolean; title: L; body: L }
 }
 
-export type SiteSettings = { general: GeneralSettings; home: HomeSettings | null; about: AboutSettings | null }
+export type ContactSettings = {
+  masthead: { eyebrow: L; title: L; titleAccent: L; lead: L }
+  quickLinks: { call: L; whatsapp: L; visit: L; visitValue: L }
+  help: Heading & { body: L; urgent: L }
+  location: Heading & { visible: boolean; directions: L; caption: L; mapUrl: string; mapQuery: string }
+  faq: { eyebrow: L; body: L; cta: L; emptyTitle: L; emptyBody: L; emptyCta: L }
+}
+
+export type SiteSettings = { general: GeneralSettings; home: HomeSettings | null; about: AboutSettings | null; contact: ContactSettings | null }
 
 /** Used only when the API is unreachable (e.g. a build without network). */
 const fallbackGeneral: GeneralSettings = {
@@ -45,6 +55,8 @@ const fallbackGeneral: GeneralSettings = {
   address: { ...site.address },
   social: { ...site.social },
   seo: { description: { ar: '', en: '' } },
+  branding: { logo: '/abc-logo.webp', favicon: '/favicon.svg' },
+  blogPromo: { image: '', eyebrow: { ar: '', en: '' }, title: { ar: '', en: '' } },
 }
 
 /** Fetched per request and deduped by Next; refreshed at most every 60s. */
@@ -54,10 +66,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       next: { revalidate: 60, tags: ['site-settings'] },
     })
     if (!res.ok) throw new Error(String(res.status))
-    const body = (await res.json()) as { data: { general: GeneralSettings; home: HomeSettings; about: AboutSettings } }
-    return body.data
+    const body = (await res.json()) as { data: { general: GeneralSettings; home: HomeSettings; about: AboutSettings; contact: ContactSettings } }
+    // merge over the fallback so a cached response from an older API (missing newer fields) never crashes the site
+    return { ...body.data, general: { ...fallbackGeneral, ...body.data.general } }
   } catch {
-    return { general: fallbackGeneral, home: null, about: null }
+    return { general: fallbackGeneral, home: null, about: null, contact: null }
   }
 }
 

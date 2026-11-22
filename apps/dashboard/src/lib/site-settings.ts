@@ -23,6 +23,8 @@ export type GeneralSettings = {
   address: L
   social: { facebook: string; instagram: string; linkedin: string; youtube: string }
   seo: { description: L }
+  branding: { logo: string; favicon: string }
+  blogPromo: { image: string; eyebrow: L; title: L }
 }
 
 export type HomeSettings = {
@@ -44,7 +46,15 @@ export type AboutSettings = {
   cta: { visible: boolean; title: L; body: L }
 }
 
-export type SiteSettings = { general: GeneralSettings; home: HomeSettings; about: AboutSettings }
+export type ContactSettings = {
+  masthead: { eyebrow: L; title: L; titleAccent: L; lead: L }
+  quickLinks: { call: L; whatsapp: L; visit: L; visitValue: L }
+  help: Heading & { body: L; urgent: L }
+  location: Heading & { visible: boolean; directions: L; caption: L; mapUrl: string; mapQuery: string }
+  faq: { eyebrow: L; body: L; cta: L; emptyTitle: L; emptyBody: L; emptyCta: L }
+}
+
+export type SiteSettings = { general: GeneralSettings; home: HomeSettings; about: AboutSettings; contact: ContactSettings }
 export type SectionKey = keyof SiteSettings
 type Meta = Record<SectionKey, { updatedAt: string | null; customized: boolean }>
 type AdminResponse = { data: SiteSettings; meta: Meta; defaults: SiteSettings }

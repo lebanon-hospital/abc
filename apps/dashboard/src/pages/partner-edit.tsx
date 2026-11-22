@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select'
 import { ImageInput } from '@/components/shared/image-input'
 import { RichTextEditor } from '@/components/shared/richtext-editor'
+import { IMAGE_SPECS } from '@/lib/image-specs'
 
 type Partner = {
   id: string
@@ -178,16 +179,12 @@ export function PartnerEditPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>{t('faqs.sortOrder')}</Label>
-                <Input type="number" value={form.sortOrder} onChange={(e) => setForm((f) => ({ ...f, sortOrder: e.target.value }))} />
-              </div>
-              <div className="space-y-2">
                 <Label>{t('partners.website')}</Label>
                 <Input dir="ltr" type="url" placeholder="https://…" value={form.websiteUrl} onChange={(e) => setForm((f) => ({ ...f, websiteUrl: e.target.value }))} />
               </div>
               <div className="space-y-2">
                 <Label>{t('partners.logo')}</Label>
-                <ImageInput value={form.logoUrl} onChange={(url) => setForm((f) => ({ ...f, logoUrl: url }))} />
+                <ImageInput spec={IMAGE_SPECS.partnerLogo} value={form.logoUrl} onChange={(url) => setForm((f) => ({ ...f, logoUrl: url }))} />
               </div>
             </div>
 

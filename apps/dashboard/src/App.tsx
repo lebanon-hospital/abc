@@ -22,6 +22,7 @@ import { HeroSlidesPage } from '@/pages/hero-slides'
 import { SiteGeneralPage } from '@/pages/site-general'
 import { SiteHomePage } from '@/pages/site-home'
 import { SiteAboutPage } from '@/pages/site-about'
+import { SiteContactPage } from '@/pages/site-contact'
 import { useAuth, type UserRole } from '@/lib/auth'
 import { Loader2 } from 'lucide-react'
 
@@ -89,6 +90,7 @@ export default function App() {
           <Route path="hero-slides" element={<RequireRole roles={['admin']}><HeroSlidesPage /></RequireRole>} />
         <Route path="website/home" element={<RequireRole roles={['admin', 'marketer']}><SiteHomePage /></RequireRole>} />
         <Route path="website/about" element={<RequireRole roles={['admin', 'marketer']}><SiteAboutPage /></RequireRole>} />
+        <Route path="website/contact" element={<RequireRole roles={['admin', 'marketer']}><SiteContactPage /></RequireRole>} />
         <Route path="settings" element={<RequireRole roles={['admin', 'marketer']}><SiteGeneralPage /></RequireRole>} />
         <Route path="departments" element={<DepartmentsPage />} />
         <Route path="departments/new" element={<DepartmentEditPage />} />

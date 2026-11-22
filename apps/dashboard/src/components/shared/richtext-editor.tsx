@@ -120,7 +120,7 @@ export function RichTextEditor({ value, onChange, dir = 'ltr', placeholder, read
           disabled={uploading}
           onClick={() => fileInputRef.current?.click()}
           aria-label="Insert image"
-          title="Insert image"
+          title="Insert image — best width 1600px (any height) · أفضل عرض 1600 بكسل"
         >
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
         </button>

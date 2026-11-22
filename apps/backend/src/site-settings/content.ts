@@ -39,6 +39,13 @@ export const generalSchema = z.object({
   address: text(300),
   social: z.object({ facebook: linkUrl, instagram: linkUrl, linkedin: linkUrl, youtube: linkUrl }),
   seo: z.object({ description: text(300) }),
+  // added later: defaults keep previously saved rows valid
+  branding: z.object({ logo: imageUrl, favicon: imageUrl }).default({ logo: '/abc-logo.webp', favicon: '/favicon.svg' }),
+  blogPromo: z.object({ image: imageUrl, eyebrow: text(80), title: text(120) }).default({
+    image: 'https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=700&q=80&auto=format&fit=crop',
+    eyebrow: { ar: 'فريقنا جاهز لمساعدتك', en: 'OUR TEAM IS HERE FOR YOU' },
+    title: { ar: 'احجز موعدك بسهولة', en: 'Book your visit with ease' },
+  }),
 })
 
 export const homeSchema = z.object({
@@ -50,8 +57,8 @@ export const homeSchema = z.object({
     image: imageUrl,
     badge: text(80),
   }),
-  departments: z.object({ visible: z.boolean(), ...sectionHeading, count: z.number().int().min(1).max(12) }),
-  doctors: z.object({ visible: z.boolean(), ...sectionHeading, count: z.number().int().min(1).max(12) }),
+  departments: z.object({ visible: z.boolean(), ...sectionHeading, count: z.number().int().min(1).max(20) }),
+  doctors: z.object({ visible: z.boolean(), ...sectionHeading, count: z.number().int().min(1).max(20) }),
 })
 
 export const aboutSchema = z.object({
@@ -76,7 +83,24 @@ export const aboutSchema = z.object({
   cta: z.object({ visible: z.boolean(), title: text(200), body: text(500) }),
 })
 
-export const settingSchemas = { general: generalSchema, home: homeSchema, about: aboutSchema } as const
+export const contactSchema = z.object({
+  masthead: z.object({ eyebrow: text(80), title: text(120), titleAccent: text(120), lead: text(500) }),
+  quickLinks: z.object({ call: text(60), whatsapp: text(60), visit: text(60), visitValue: text(80) }),
+  help: z.object({ ...sectionHeading, body: text(500), urgent: text(300) }),
+  location: z.object({
+    visible: z.boolean(),
+    ...sectionHeading,
+    directions: text(60),
+    caption: text(120),
+    /** Google Maps link pasted in the dashboard; also used for "Get directions". */
+    mapUrl: z.string().trim().url().max(2000),
+    /** Derived on save from mapUrl ("lat,lng" or place name) — what the embedded map shows. */
+    mapQuery: z.string().trim().max(300).default(''),
+  }),
+  faq: z.object({ eyebrow: text(80), body: text(300), cta: text(60), emptyTitle: text(120), emptyBody: text(300), emptyCta: text(60) }),
+})
+
+export const settingSchemas = { general: generalSchema, home: homeSchema, about: aboutSchema, contact: contactSchema } as const
 export type SettingKey = keyof typeof settingSchemas
 export const SETTING_KEYS = Object.keys(settingSchemas) as SettingKey[]
 export type SiteSettingsValue = { [K in SettingKey]: z.infer<(typeof settingSchemas)[K]> }
@@ -102,6 +126,12 @@ export const defaults: SiteSettingsValue = {
         en: 'ABC Hospital — comprehensive medical care with the latest technology and top doctors.',
       },
     },
+    branding: { logo: '/abc-logo.webp', favicon: '/favicon.svg' },
+    blogPromo: {
+      image: 'https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=700&q=80&auto=format&fit=crop',
+      eyebrow: { ar: 'فريقنا جاهز لمساعدتك', en: 'OUR TEAM IS HERE FOR YOU' },
+      title: { ar: 'احجز موعدك بسهولة', en: 'Book your visit with ease' },
+    },
   },
   home: {
     about: {
@@ -126,14 +156,54 @@ export const defaults: SiteSettingsValue = {
     departments: {
       visible: true,
       eyebrow: { ar: 'تخصصاتنا', en: 'OUR SPECIALTIES' },
-      title: { ar: 'أقسام المستشفى', en: 'Hospital departments' },
-      count: 6,
+      title: { ar: 'الأقسام الطبية', en: 'Medical departments' },
+      count: 10,
     },
     doctors: {
       visible: true,
       eyebrow: { ar: 'فريقنا الطبي', en: 'OUR MEDICAL TEAM' },
       title: { ar: 'نخبة من الأطباء', en: 'Leading doctors' },
       count: 3,
+    },
+  },
+  contact: {
+    masthead: {
+      eyebrow: { ar: 'نحن هنا من أجلك', en: 'LET’S TALK ABOUT YOUR CARE' },
+      title: { ar: 'تواصل معنا.', en: 'A conversation.' },
+      titleAccent: { ar: 'نحن هنا لنساعدك.', en: 'A little reassurance.' },
+      lead: {
+        ar: 'لديك سؤال أو تحتاج مساعدة في ترتيب زيارتك؟ اختر الطريقة الأنسب لك للتواصل مع فريق مستشفى ABC.',
+        en: 'A question on your mind, or a visit to arrange? Choose the way that works for you to reach the ABC Hospital team.',
+      },
+    },
+    quickLinks: {
+      call: { ar: 'اتصل بنا', en: 'Give us a call' },
+      whatsapp: { ar: 'تواصل عبر واتساب', en: 'Message our team' },
+      visit: { ar: 'خطط لزيارتك', en: 'Find your way here' },
+      visitValue: { ar: 'المهندسين، الجيزة', en: 'Mohandeseen, Giza' },
+    },
+    help: {
+      eyebrow: { ar: 'لنبدأ بالتواصل', en: 'HERE TO HELP' },
+      title: { ar: 'كل سؤال يستحق اهتمامنا.', en: 'Every question deserves our attention.' },
+      body: { ar: 'استفسار عام، حجز موعد أو مشاركة رأيك — أخبرنا كيف يمكننا مساعدتك.', en: 'An inquiry, an appointment, or feedback about your experience. Tell us how we can help.' },
+      urgent: { ar: 'للمساعدة العاجلة، يرجى الاتصال مباشرة بدلاً من انتظار الرد على الرسالة.', en: 'For urgent assistance, please call directly rather than wait for a message response.' },
+    },
+    location: {
+      visible: true,
+      eyebrow: { ar: 'نتطلع لاستقبالك', en: 'COME SAY HELLO' },
+      title: { ar: 'رعاية قريبة منك.', en: 'Good care. Close to home.' },
+      directions: { ar: 'احصل على الاتجاهات', en: 'Get directions' },
+      caption: { ar: 'مستشفى ABC · المهندسين', en: 'ABC Hospital · Mohandeseen' },
+      mapUrl: 'https://www.google.com/maps/search/?api=1&query=30.053688,31.20023',
+      mapQuery: '30.053688,31.20023',
+    },
+    faq: {
+      eyebrow: { ar: 'معلومات تساعدك', en: 'A FEW HELPFUL ANSWERS' },
+      body: { ar: 'هل لديك سؤال آخر؟ يسعد فريقنا بمساعدتك.', en: 'Still have something on your mind? Our team is happy to help.' },
+      cta: { ar: 'تحدث مع فريقنا', en: 'Speak with our team' },
+      emptyTitle: { ar: 'سؤالك مهم لنا', en: 'Your question matters.' },
+      emptyBody: { ar: 'تواصل معنا للاستفسار عن زيارتك أو الخدمات المتاحة.', en: 'Get in touch for help with your visit or the services available.' },
+      emptyCta: { ar: 'أرسل لنا سؤالك', en: 'Send us your question' },
     },
   },
   about: {

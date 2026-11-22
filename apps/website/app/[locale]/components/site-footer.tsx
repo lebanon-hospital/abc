@@ -8,7 +8,6 @@ import {
   FaWhatsapp,
   FaYoutube,
 } from 'react-icons/fa6'
-import Image from 'next/image'
 import Link from 'next/link'
 import type { Dictionary, Locale } from '@/lib/i18n'
 import { waLink } from '@/lib/site-settings'
@@ -31,6 +30,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   const links = [
     { href: homeHref, label: t.nav.home },
     { href: `${homeHref}/departments`, label: t.nav.departments },
+    { href: `${homeHref}/hospital-units`, label: t.nav.hospitalUnits },
     { href: `${homeHref}/doctors`, label: t.nav.doctors },
     { href: `${homeHref}/insurance`, label: t.insurance.title },
     { href: `${homeHref}/contact`, label: t.nav.contact },
@@ -47,13 +47,8 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
         {/* Brand: logo, about, socials */}
         <div className="space-y-5">
           <Link prefetch={true} href={homeHref} className="flex items-center" aria-label={t.siteName}>
-            <Image
-              src="/abc-logo.webp"
-              alt={t.siteName}
-              width={64}
-              height={64}
-              style={{ width: 'auto', height: '3.5rem' }}
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- dashboard-managed logo */}
+            <img src={site.branding.logo || '/abc-logo.webp'} alt={t.siteName} style={{ width: 'auto', height: '3.5rem' }} />
           </Link>
           <p className="max-w-xs text-sm leading-relaxed text-neutral-400">{t.footer.about}</p>
           <div className="flex items-center gap-1" >

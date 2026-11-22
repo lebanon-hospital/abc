@@ -20,6 +20,7 @@ import {
 import { SpecialtySelect } from '@/components/shared/specialty-select'
 import { ImageInput } from '@/components/shared/image-input'
 import { RichTextEditor } from '@/components/shared/richtext-editor'
+import { IMAGE_SPECS } from '@/lib/image-specs'
 
 type Doctor = {
   id: string
@@ -248,17 +249,12 @@ export function DoctorEditPage() {
         {/* ---------------- EDIT ---------------- */}
         {mode === 'edit' && (
           <form onSubmit={onSubmit} className="space-y-4 rounded-lg border p-4">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Slug <span className="text-muted-foreground">(URL)</span></Label>
                 <Input dir="ltr" pattern="[a-z0-9-]+" placeholder="ahmed-mohamed"
                   value={form.slug} onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))} />
                 <p className="text-xs text-muted-foreground">{t('postCategories.slugAuto')}</p>
-              </div>
-              <div className="space-y-2">
-                <Label>{t('faqs.sortOrder')}</Label>
-                <Input type="number" value={form.sortOrder}
-                  onChange={(e) => setForm((f) => ({ ...f, sortOrder: e.target.value }))} />
               </div>
               <div className="space-y-2">
                 <Label>{t('departments.status')}</Label>
@@ -302,7 +298,7 @@ export function DoctorEditPage() {
               </div>
               <div className="space-y-2">
                 <Label>{t('doctors.photo')}</Label>
-                <ImageInput aspect="square" value={form.photoUrl}
+                <ImageInput spec={IMAGE_SPECS.doctorPhoto} value={form.photoUrl}
                   onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} />
               </div>
             </div>

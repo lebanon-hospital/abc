@@ -15,6 +15,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { ImageInput } from '@/components/shared/image-input'
+import { IMAGE_SPECS } from '@/lib/image-specs'
 
 type Slide = {
   id: string
@@ -213,15 +214,13 @@ export function HeroSlidesPage() {
               <div className="grid gap-4 lg:grid-cols-2">
                 <div className="space-y-2">
                   <Label>{t('heroSlides.desktop')} <span className="text-destructive">*</span></Label>
-                  <ImageInput aspect="wide" value={slide.desktopUrl}
+                  <ImageInput spec={IMAGE_SPECS.heroDesktop} value={slide.desktopUrl}
                     onChange={(url) => update(slide.key, { desktopUrl: url })} />
-                  <p className="text-xs font-semibold text-muted-foreground" dir="ltr">🖼️ {t('heroSlides.desktopHint')}</p>
                 </div>
                 <div className="space-y-2">
                   <Label>{t('heroSlides.mobile')}</Label>
-                  <ImageInput aspect="wide" value={slide.mobileUrl}
+                  <ImageInput spec={IMAGE_SPECS.heroMobile} value={slide.mobileUrl}
                     onChange={(url) => update(slide.key, { mobileUrl: url })} />
-                  <p className="text-xs font-semibold text-muted-foreground" dir="ltr">📱 {t('heroSlides.mobileHint')}</p>
                 </div>
               </div>
 

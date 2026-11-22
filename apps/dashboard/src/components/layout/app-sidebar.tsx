@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarCheck, ChevronDown, CircleHelp, Building2, FileText, Handshake, House, Images, Inbox, Info, LogOut, ScrollText, Settings2, Stethoscope, LayoutDashboard, Newspaper, Tags, UserRound, Users } from 'lucide-react'
+import { CalendarCheck, Contact, ChevronDown, CircleHelp, Building2, FileText, Handshake, House, Images, Inbox, Info, LogOut, ScrollText, Settings2, Stethoscope, LayoutDashboard, Newspaper, Tags, UserRound, Users } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -48,6 +48,7 @@ const navGroups: NavGroup[] = [
     { to: '/website/home', labelKey: 'nav.siteHome', icon: House, roles: CONTENT_ROLES },
     { to: '/hero-slides', labelKey: 'nav.heroSlides', icon: Images, roles: ['admin'] },
     { to: '/website/about', labelKey: 'nav.siteAbout', icon: Info, roles: CONTENT_ROLES },
+    { to: '/website/contact', labelKey: 'nav.siteContact', icon: Contact, roles: CONTENT_ROLES },
     { to: '/pages', labelKey: 'nav.pages', icon: FileText },
     { to: '/settings', labelKey: 'nav.siteGeneral', icon: Settings2, roles: CONTENT_ROLES },
   ] },

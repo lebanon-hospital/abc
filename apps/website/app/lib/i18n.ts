@@ -16,7 +16,8 @@ const dictionaries = {
     tagline: 'رعاية طبية تليق بكم',
     nav: {
       home: 'الرئيسية',
-      departments: 'الأقسام',
+      departments: 'الأقسام الطبية',
+      hospitalUnits: 'أقسام المستشفى',
       doctors: 'الأطباء',
       news: 'الأخبار',
       contact: 'تواصل معنا',
@@ -102,7 +103,8 @@ const dictionaries = {
     tagline: 'Healthcare you deserve',
     nav: {
       home: 'Home',
-      departments: 'Departments',
+      departments: 'Medical Departments',
+      hospitalUnits: 'Hospital Units',
       doctors: 'Doctors',
       news: 'News',
       contact: 'Contact',

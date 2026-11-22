@@ -7,13 +7,14 @@ import Link from 'next/link'
 import { Search, BookOpen } from 'lucide-react'
 import type { Post, PostsPage } from '@/lib/posts'
 import type { Locale } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { useSite } from '../site-context'
 import { DirectoryHeader } from '../directory/directory-header'
 import { ArticleCard, NewsCard } from './post-cards'
 export function PostDirectory({locale,type,initial,categories,featuredPosts}:{locale:Locale;type:'article'|'news';initial:PostsPage;categories:string[];featuredPosts:Post[]}) {
   const [query, setQuery] = useState('')
   const search = new URLSearchParams(query)
   const ar = locale === 'ar'
+  const site = useSite()
   const page = Math.max(1, Math.min(10000, Number.parseInt(search.get('page') ?? '1', 10) || 1))
   const q = (search.get('q') ?? '').slice(0,100)
   const category = search.getAll('category').flatMap(value=>value.split(',')).filter(Boolean).join(',').slice(0,2000)
@@ -121,11 +122,13 @@ export function PostDirectory({locale,type,initial,categories,featuredPosts}:{lo
           <aside className="post-sidebar">
             {/* promo picture card */}
             <div className="post-sidebar-promo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=700&q=80&auto=format&fit=crop" alt={ar ? 'مستشفى ABC' : 'ABC Hospital'} loading="lazy" />
+              {site.blogPromo.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={site.blogPromo.image} alt={ar ? site.name.ar : site.name.en} loading="lazy" />
+              )}
               <div>
-                <p className="hospital-eyebrow">{ar ? 'فريقنا جاهز لمساعدتك' : 'OUR TEAM IS HERE FOR YOU'}</p>
-                <strong>{ar ? 'احجز موعدك بسهولة' : 'Book your visit with ease'}</strong>
+                {(ar ? site.blogPromo.eyebrow.ar : site.blogPromo.eyebrow.en) && <p className="hospital-eyebrow">{ar ? site.blogPromo.eyebrow.ar : site.blogPromo.eyebrow.en}</p>}
+                <strong>{(ar ? site.blogPromo.title.ar : site.blogPromo.title.en) || (ar ? 'احجز موعدك بسهولة' : 'Book your visit with ease')}</strong>
                 <BookingButton locale={locale} className="post-sidebar-promo-cta" />
               </div>
             </div>

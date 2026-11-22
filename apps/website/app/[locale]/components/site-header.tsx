@@ -1,19 +1,20 @@
 'use client'
 
-import { ArrowUpRight, BookOpen, Building2, Globe2, Menu, Newspaper, Search } from 'lucide-react'
-import Image from 'next/image'
+import { ArrowUpRight, BookOpen, Building2, Globe2, Hospital, Menu, Newspaper, Search } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { locales, type Dictionary, type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { EmergencyButton } from './emergency-button'
+import { useSite } from './site-context'
 import { SearchModal } from './search-modal'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from './ui/sheet'
 
 type Props = { locale: Locale; t: Dictionary }
 
 export function SiteHeader({ locale, t }: Props) {
+  const site = useSite()
   const [open, setOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const pathname = usePathname()
@@ -22,6 +23,7 @@ export function SiteHeader({ locale, t }: Props) {
   const links = [
     { href: homeHref, label: t.nav.home, exact: true },
     { href: `${homeHref}/departments`, label: t.nav.departments },
+    { href: `${homeHref}/hospital-units`, label: t.nav.hospitalUnits },
     { href: `${homeHref}/doctors`, label: t.nav.doctors },
     { href: `${homeHref}/about`, label: ar ? 'من نحن' : 'About' },
     { href: `${homeHref}/blog`, label: ar ? 'المدونة' : 'Blog' },
@@ -30,6 +32,7 @@ export function SiteHeader({ locale, t }: Props) {
   ]
   const moreLinks = [
     { href: `${homeHref}/about`, label: ar ? 'عن المستشفى' : 'About the hospital', Icon: Building2 },
+    { href: `${homeHref}/hospital-units`, label: t.nav.hospitalUnits, Icon: Hospital },
     { href: `${homeHref}/blog`, label: ar ? 'المقالات الطبية' : 'Health articles', Icon: BookOpen },
     { href: `${homeHref}/news`, label: t.nav.news, Icon: Newspaper },
   ]
@@ -46,7 +49,8 @@ export function SiteHeader({ locale, t }: Props) {
     <header className="site-header sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:grid lg:grid-cols-[auto_1fr_auto]">
         <Link prefetch href={homeHref} className="flex shrink-0 items-center" aria-label={t.siteName}>
-          <Image src="/abc-logo.webp" alt={t.siteName} width={64} height={64} className="h-10 w-auto lg:h-12" priority />
+          {/* eslint-disable-next-line @next/next/no-img-element -- dashboard-managed logo may live on any storage host */}
+          <img src={site.branding.logo || '/abc-logo.webp'} alt={t.siteName} className="h-10 w-auto lg:h-12" fetchPriority="high" />
         </Link>
         <nav aria-label={ar ? 'التنقل الرئيسي' : 'Main navigation'} className="hidden items-center justify-center gap-7 lg:flex">
           {links.map(item => <Link prefetch={true} key={item.href} href={item.href} aria-current={isActive(item.href, item.exact) ? 'page' : undefined} className={cn('text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground', isActive(item.href, item.exact) && 'text-brand-deep hover:text-brand-deep')}>{item.label}</Link>)}

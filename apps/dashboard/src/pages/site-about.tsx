@@ -3,6 +3,7 @@ import { emptyL, siteUrl, useSiteSection, type FacilityItem, type MilestoneItem 
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BilingualField, EditorSection, EditorShell, IconSelect, ListEditor, SiteImageInput } from '@/components/site-editor/editor'
+import { IMAGE_SPECS } from '@/lib/image-specs'
 
 /** The public "About us" page, section by section. */
 export function SiteAboutPage() {
@@ -39,7 +40,7 @@ export function SiteAboutPage() {
             <BilingualField label={t('siteEditor.body')} hint={t('siteEditor.paragraphsHint')} multiline rows={8} value={d.story.body} onChange={(body) => s.patchIn('story', { body })} />
             <div className="max-w-md space-y-1.5">
               <Label>{t('siteEditor.image')}</Label>
-              <SiteImageInput value={d.story.image} onChange={(image) => s.patchIn('story', { image })} />
+              <SiteImageInput spec={IMAGE_SPECS.aboutStory} value={d.story.image} onChange={(image) => s.patchIn('story', { image })} />
             </div>
           </EditorSection>
 
@@ -73,7 +74,7 @@ export function SiteAboutPage() {
                     </div>
                     <div className="space-y-1.5">
                       <Label>{t('siteEditor.image')}</Label>
-                      <SiteImageInput value={m.image} onChange={(image) => update({ image })} />
+                      <SiteImageInput spec={IMAGE_SPECS.milestone} value={m.image} onChange={(image) => update({ image })} />
                     </div>
                   </div>
                   <div className="space-y-4">

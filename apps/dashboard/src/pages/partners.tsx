@@ -3,6 +3,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { Ellipsis, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '@/api/client'
+import { OrderCell, useOrdering, useRowDrag } from '@/components/shared/inline-order'
+import { cn } from '@/lib/utils'
 import { useI18n } from '@/lib/i18n'
 import { toast } from 'sonner'
 import {
@@ -54,7 +56,9 @@ export function PartnersPage() {
   })
 
 
-  const rows = listQuery.data?.data ?? []
+  const ordering = useOrdering('partners', [['partners']])
+  const drag = useRowDrag(ordering)
+  const rows = ordering.sortRows(listQuery.data?.data ?? [])
   const categoryLabel: Record<string, string> = {
     insurance: t('partners.category.insurance'),
     company: t('partners.category.company'),
@@ -65,20 +69,22 @@ export function PartnersPage() {
     <div className="space-y-4 p-3 lg:p-4">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-xl font-bold sm:text-2xl">{t('partners.title')}</h1>
-        <Button onClick={() => navigate('/partners/new')}>
-          <Plus className="h-4 w-4" />
-          {t('partners.add')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => navigate('/partners/new')}>
+            <Plus className="h-4 w-4" />
+            {t('partners.add')}
+          </Button>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
         <Table className="min-w-160">
           <TableHeader>
             <TableRow>
+              <TableHead className="w-24">{t('reorder.order')}</TableHead>
               <TableHead>{t('partners.nameAr')}</TableHead>
               <TableHead>{t('partners.nameEn')}</TableHead>
               <TableHead>{t('partners.category.label')}</TableHead>
-              <TableHead>{t('faqs.sortOrder')}</TableHead>
               <TableHead>{t('faqs.active')}</TableHead>
               <TableHead className="w-12" />
             </TableRow>
@@ -96,11 +102,11 @@ export function PartnersPage() {
               </TableRow>
             ) : (
               rows.map((p) => (
-                <TableRow key={p.id} className="cursor-pointer" onClick={() => navigate(`/partners/${p.id}`)}>
+                <TableRow key={p.id} {...drag.rowProps(p.id)} className={cn('cursor-pointer', drag.rowProps(p.id).className)} onClick={() => navigate(`/partners/${p.id}`)}>
+                  <TableCell><OrderCell id={p.id} ordering={ordering} /></TableCell>
                   <TableCell className="font-medium" dir="rtl">{p.nameAr}</TableCell>
                   <TableCell dir="ltr">{p.nameEn}</TableCell>
                   <TableCell><Badge variant="outline">{categoryLabel[p.category]}</Badge></TableCell>
-                  <TableCell>{p.sortOrder}</TableCell>
                   <TableCell>
                     <Badge variant={p.isActive ? 'default' : 'secondary'}>
                       {p.isActive ? t('faqs.active') : '—'}

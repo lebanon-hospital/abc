@@ -6,8 +6,9 @@ import type { Locale } from '@/lib/i18n'
 import { getSiteSettings } from '@/lib/site-settings'
 import { SiteIcon } from './site-icon'
 import { DoctorCard } from './directory/doctor-card'
+import { DepartmentTiles, type DepartmentTile } from './directory/department-tiles'
 
-type Dept = { id: string; slug: string; name: string; description: string | null; imageUrl: string | null }
+type Dept = DepartmentTile
 type DoctorCardData = {
   id: string; slug: string; name: string; title: string | null
   photoUrl: string | null; departmentName?: string | null; departmentSlug?: string | null
@@ -91,33 +92,7 @@ export async function HomeSections({ locale }: { locale: Locale }) {
             </div>
             <Link href={`/${locale}/departments`}>{ar ? 'كل الأقسام' : 'All departments'}</Link>
           </div>
-          <div className="hospital-department-grid">
-            {featuredDepartments.map((dept) => (
-              <Link
-                key={dept.id}
-                href={`/${locale}/departments/${dept.slug}`}
-                className="hospital-department-card"
-                data-aos="fade-up"
-              >
-                <div className="hospital-department-image">
-                  {dept.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={dept.imageUrl} alt="" loading="lazy" />
-                  ) : (
-                    <Stethoscope size={40} strokeWidth={1.3} />
-                  )}
-                </div>
-                <div className="hospital-department-body">
-                  <h2>{dept.name}</h2>
-                  {dept.description && <p>{dept.description}</p>}
-                  <span className="hospital-department-action">
-                    {ar ? 'تعرف على القسم' : 'Explore department'}
-                    <ArrowUpRight size={17} className="rtl:-rotate-90" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <DepartmentTiles items={featuredDepartments} locale={locale} />
         </section>
       )}
 
