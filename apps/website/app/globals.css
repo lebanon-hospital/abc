@@ -330,8 +330,6 @@ h1, h2, h3, h4, h5, h6 {
 .hospital-eyebrow { color:#887044; font-size:12px; font-weight:700; letter-spacing:.12em; margin-bottom:13px; }
 .hospital-directory-heading h1 { font-size:clamp(36px,4vw,54px); line-height:1.2; font-weight:700; letter-spacing:-.025em; }
 .hospital-directory-description { font-size:18px; line-height:1.8; max-width:710px; color:#74664f; margin-top:17px; }
-.hospital-header-mark { width:130px; height:130px; border:1px solid #ddc79f; display:grid; place-items:center; border-radius:4px; transform:rotate(-7deg); flex-shrink:0; }
-.hospital-header-mark svg { width:90px; height:90px; color:#c2a16b; }
 .hospital-directory-content { padding-block:40px 72px; }
 .hospital-filter-panel { background:white; border:1px solid #e8dece; padding:24px; margin-bottom:35px; border-radius:6px; }
 .hospital-filter-panel > p { font-size:16px; font-weight:700; margin-bottom:15px; }
@@ -400,7 +398,7 @@ a.hospital-specialty:hover { text-decoration:underline; }
 .hospital-directory :is(a,button):focus-visible { outline:3px solid #b8934f; outline-offset:4px; }
 [dir=rtl] .hospital-eyebrow,[dir=rtl] .hospital-directory-heading h1 { letter-spacing:0; }
 @media(max-width:1000px) { .hospital-doctor-grid,.hospital-department-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; } .hospital-department-detail { grid-template-columns:1fr 290px; gap:28px; } }
-@media(max-width:700px) { .hospital-container { padding-inline:20px; } .hospital-directory-heading { padding-block:28px; } .hospital-header-mark { display:none; } .hospital-directory-description { font-size:16px; margin-top:12px; } .hospital-directory-content { padding-block:25px 40px; } .hospital-section-title h2 { font-size:23px; } .hospital-filter-panel { padding:18px; margin-bottom:25px; } .hospital-department-detail { grid-template-columns:1fr; gap:24px; padding-block:26px; } .hospital-doctor-body { padding:20px; } .hospital-doctor-action { flex-wrap:wrap; } }
+@media(max-width:700px) { .hospital-container { padding-inline:20px; } .hospital-directory-heading { padding-block:28px; } .hospital-directory-description { font-size:16px; margin-top:12px; } .hospital-directory-content { padding-block:25px 40px; } .hospital-section-title h2 { font-size:23px; } .hospital-filter-panel { padding:18px; margin-bottom:25px; } .hospital-department-detail { grid-template-columns:1fr; gap:24px; padding-block:26px; } .hospital-doctor-body { padding:20px; } .hospital-doctor-action { flex-wrap:wrap; } }
 @media(max-width:540px) { .hospital-doctor-grid,.hospital-department-grid { grid-template-columns:1fr; gap:24px; } .hospital-container { padding-inline:16px; } .hospital-section-title { flex-wrap:wrap; gap:8px; } .hospital-doctor-body h3 { font-size:25px; } }
 
 .hospital-filter-links a { transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease; }
