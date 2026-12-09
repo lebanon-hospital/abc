@@ -25,9 +25,10 @@
   --success: #16a34a;
   --ring: #d4ae6e;
 
-  /* Fonts — same as the current ABC site: Source Sans Pro (Latin) + Cairo (Arabic) */
-  --font-body: var(--font-source-sans), var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-source-sans), var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+  /* Fonts — Plus Jakarta Sans (Latin) + IBM Plex Sans Arabic (Arabic). Swapped in app/[locale]/layout.tsx */
+  --font-body: var(--font-latin), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-latin), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+
 
   --radius: 0.625rem;
 }
@@ -181,6 +182,7 @@ h1, h2, h3, h4, h5, h6 {
   .hero-booking-fields .hero-select { font-size:16px; }
 }
 .hero-booking-fields > label { grid-column:1 / -1; }
+
 
 /* Contact: warm editorial introduction, direct contact routes, and a focused form. */
 .contact-page { background:#fffdf9; color:#27332f; }
@@ -502,6 +504,7 @@ a.hospital-specialty:hover { text-decoration:underline; }
 .news-card-arrow { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; color: #8a6c33; border: 1px solid #eadfc8; transition: background .2s, color .2s; shrink: 0; }
 .news-card:hover .news-card-arrow { background: #8a6c33; color: white; border-color: #8a6c33; }
 .latest-news { padding-top: 0; }
+
 
 /* Blog category filter chips */
 .post-category-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Cairo, Source_Sans_3 } from 'next/font/google'
+import { IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from 'next/font/google'
 import { dir, getDictionary, isLocale, locales, type Locale } from '@/lib/i18n'
 import { BookingProvider } from './components/booking-provider'
 import { MobileBottomNav } from './components/mobile-bottom-nav'
@@ -12,10 +12,15 @@ import { SiteProvider } from './components/site-context'
 import { getSiteSettings } from '@/lib/site-settings'
 import '../globals.css'
 
-// Matches the current ABC site (abchospitaleg.com):
-// Source Sans Pro for Latin, Cairo for Arabic
-const sourceSans3 = Source_Sans_3({ subsets: ['latin'], variable: '--font-source-sans' })
-const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-cairo' })
+// Modern, rounded healthcare typography (Andalusia-style):
+// Plus Jakarta Sans for Latin, IBM Plex Sans Arabic for Arabic
+const latin = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-latin', display: 'swap' })
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-arabic',
+  display: 'swap',
+})
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
@@ -55,7 +60,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir(locale)}
-      className={`${sourceSans3.variable} ${cairo.variable}`}
+      className={`${latin.variable} ${arabic.variable}`}
     >
       <body className="bg-background text-foreground antialiased">
         <SiteProvider value={{ ...settings.general, navigation: settings.navigation }}>
