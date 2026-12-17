@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { BilingualField, EditorSection, EditorShell, IconSelect, ListEditor, SiteImageInput } from '@/components/site-editor/editor'
 import { IMAGE_SPECS } from '@/lib/image-specs'
 
-/** Homepage sections below the hero slider. */
+/** Homepage hero text and the sections below it. */
 export function SiteHomePage() {
   const { t, locale } = useI18n()
   const s = useSiteSection('home')
@@ -40,6 +40,20 @@ export function SiteHomePage() {
               <Images className="h-4 w-4" />
               {t('siteHome.manageSlides')}
             </Link>
+            <BilingualField label={t('siteEditor.eyebrow')} hint={t('siteEditor.eyebrowHint')} value={d.hero.eyebrow} onChange={(eyebrow) => s.patchIn('hero', { eyebrow })} />
+            <BilingualField label={t('siteHome.heroTitle')} value={d.hero.title} onChange={(title) => s.patchIn('hero', { title })} />
+            <BilingualField label={t('siteHome.heroTitleAccent')} hint={t('siteHome.heroTitleHint')} value={d.hero.titleAccent} onChange={(titleAccent) => s.patchIn('hero', { titleAccent })} />
+            <BilingualField label={t('siteEditor.body')} hint={t('siteHome.heroDesktopOnly')} multiline rows={3} value={d.hero.description} onChange={(description) => s.patchIn('hero', { description })} />
+            <BilingualField label={t('siteHome.heroCta')} hint={t('siteHome.heroCtaHint')} value={d.hero.cta} onChange={(cta) => s.patchIn('hero', { cta })} />
+            <div className="space-y-4 rounded-md border p-3">
+              <h3 className="text-sm font-semibold">{t('siteHome.heroBooking')}</h3>
+              <BilingualField label={t('siteEditor.heading')} value={d.hero.booking.title} onChange={(title) => s.patchIn('hero', { booking: { ...d.hero.booking, title } })} />
+              <BilingualField label={t('siteEditor.body')} hint={t('siteHome.heroDesktopOnly')} value={d.hero.booking.intro} onChange={(intro) => s.patchIn('hero', { booking: { ...d.hero.booking, intro } })} />
+              <BilingualField label={t('siteHome.heroSubmit')} hint={t('siteHome.heroSubmitHint')} value={d.hero.booking.submit} onChange={(submit) => s.patchIn('hero', { booking: { ...d.hero.booking, submit } })} />
+              <BilingualField label={t('siteHome.heroNote')} hint={t('siteHome.heroNoteHint')} value={d.hero.booking.note} onChange={(note) => s.patchIn('hero', { booking: { ...d.hero.booking, note } })} />
+            </div>
+            <BilingualField label={t('siteHome.heroTagline')} hint={t('siteHome.heroDesktopOnly')} value={d.hero.tagline} onChange={(tagline) => s.patchIn('hero', { tagline })} />
+            <BilingualField label={t('siteHome.heroLocation')} hint={t('siteHome.heroDesktopOnly')} value={d.hero.location} onChange={(location) => s.patchIn('hero', { location })} />
           </EditorSection>
 
           <EditorSection

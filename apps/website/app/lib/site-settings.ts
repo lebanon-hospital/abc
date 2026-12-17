@@ -23,7 +23,19 @@ export type GeneralSettings = {
   blogPromo: { image: string; eyebrow: L; title: L }
 }
 
+export type HeroSettings = {
+  eyebrow: L
+  title: L
+  titleAccent: L
+  description: L
+  cta: L
+  booking: { title: L; intro: L; submit: L; note: L }
+  tagline: L
+  location: L
+}
+
 export type HomeSettings = {
+  hero: HeroSettings
   about: Heading & { visible: boolean; body: L; marks: { icon: IconName; label: L }[]; image: string; badge: L }
   departments: Heading & { visible: boolean; count: number }
   doctors: Heading & { visible: boolean; count: number }
@@ -79,6 +91,26 @@ const fallbackGeneral: GeneralSettings = {
   seo: { description: { ar: '', en: '' } },
   branding: { logo: '/abc-logo.webp', favicon: '/favicon.svg' },
   blogPromo: { image: '', eyebrow: { ar: '', en: '' }, title: { ar: '', en: '' } },
+}
+
+/** Hero text used when the API is unreachable or predates the hero fields, and for required texts left blank. */
+export const fallbackHero: HeroSettings = {
+  eyebrow: { ar: 'مستشفى ABC · المهندسين', en: 'ABC HOSPITAL · MOHANDESEEN' },
+  title: { ar: 'صحتك أولاً.', en: 'Your health.' },
+  titleAccent: { ar: 'ورعايتك اهتمامنا.', en: 'Our personal commitment.' },
+  description: {
+    ar: 'رعاية تبدأ بالاستماع إليك. اختر التخصص المناسب، ودعنا نساعدك في الخطوة التالية للاطمئنان على صحتك.',
+    en: 'Care that starts with listening. Find the right specialty, and let us help you take the next step toward feeling better.',
+  },
+  cta: { ar: 'احجز موعد', en: 'Book an appointment' },
+  booking: {
+    title: { ar: 'احجز بسهولة', en: 'Book with ease.' },
+    intro: { ar: 'اترك بياناتك وسنتواصل معك لتأكيد الموعد.', en: 'Leave your details. We’ll call to confirm your appointment.' },
+    submit: { ar: 'احجز بسهولة', en: 'Book with ease' },
+    note: { ar: 'الموعد يتم تأكيده باتصال من فريقنا.', en: 'Your appointment is confirmed by a call from our team.' },
+  },
+  tagline: { ar: 'رعاية أقرب إليك', en: 'CARE, CLOSER TO YOU' },
+  location: { ar: 'المهندسين، الجيزة', en: 'MOHANDESEEN, GIZA' },
 }
 
 const L = (ar: string, en: string): L => ({ ar, en })

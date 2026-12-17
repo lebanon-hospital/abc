@@ -60,7 +60,40 @@ export const generalSchema = z.object({
   }),
 })
 
+/** Hero text (the background images live in hero_slides). Form field labels stay in the website code. */
+const heroSchema = z.object({
+  eyebrow: text(80),
+  title: text(120),
+  /** Second, gold line of the heading. */
+  titleAccent: text(120),
+  description: text(400),
+  cta: text(60),
+  booking: z.object({ title: text(80), intro: text(200), submit: text(60), note: text(200) }),
+  tagline: text(80),
+  location: text(80),
+})
+const heroDefaults: z.infer<typeof heroSchema> = {
+  eyebrow: { ar: 'مستشفى ABC · المهندسين', en: 'ABC HOSPITAL · MOHANDESEEN' },
+  title: { ar: 'صحتك أولاً.', en: 'Your health.' },
+  titleAccent: { ar: 'ورعايتك اهتمامنا.', en: 'Our personal commitment.' },
+  description: {
+    ar: 'رعاية تبدأ بالاستماع إليك. اختر التخصص المناسب، ودعنا نساعدك في الخطوة التالية للاطمئنان على صحتك.',
+    en: 'Care that starts with listening. Find the right specialty, and let us help you take the next step toward feeling better.',
+  },
+  cta: { ar: 'احجز موعد', en: 'Book an appointment' },
+  booking: {
+    title: { ar: 'احجز بسهولة', en: 'Book with ease.' },
+    intro: { ar: 'اترك بياناتك وسنتواصل معك لتأكيد الموعد.', en: 'Leave your details. We’ll call to confirm your appointment.' },
+    submit: { ar: 'احجز بسهولة', en: 'Book with ease' },
+    note: { ar: 'الموعد يتم تأكيده باتصال من فريقنا.', en: 'Your appointment is confirmed by a call from our team.' },
+  },
+  tagline: { ar: 'رعاية أقرب إليك', en: 'CARE, CLOSER TO YOU' },
+  location: { ar: 'المهندسين، الجيزة', en: 'MOHANDESEEN, GIZA' },
+}
+
 export const homeSchema = z.object({
+  // added later: the default keeps previously saved rows valid
+  hero: heroSchema.default(heroDefaults),
   about: z.object({
     visible: z.boolean(),
     ...sectionHeading,
@@ -151,6 +184,7 @@ export const defaults: SiteSettingsValue = {
     },
   },
   home: {
+    hero: heroDefaults,
     about: {
       visible: true,
       eyebrow: { ar: 'من نحن', en: 'ABOUT ABC HOSPITAL' },

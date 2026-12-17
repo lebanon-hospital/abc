@@ -104,7 +104,7 @@ h1, h2, h3, h4, h5, h6 {
 .home-hero-shade { background: linear-gradient(90deg, rgba(15,30,27,.9), rgba(18,32,29,.69) 47%, rgba(18,32,29,.32)), linear-gradient(0deg,rgba(13,25,23,.7),transparent 50%); }
 [dir=rtl] .home-hero-shade { background: linear-gradient(270deg, rgba(15,30,27,.9), rgba(18,32,29,.69) 47%, rgba(18,32,29,.32)), linear-gradient(0deg,rgba(13,25,23,.7),transparent 50%); }
 .home-hero-inner { max-width: 1280px; margin: auto; padding: 76px 32px 62px; min-height: 660px; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 80px; }
-.home-hero-eyebrow { display:flex; align-items:center; gap:12px; font-size:12px; letter-spacing:.18em; font-weight:600; color:#efdab5; margin-bottom:26px; }
+.home-hero-eyebrow { display:flex; align-items:center; gap:12px; font-size:15px; letter-spacing:.18em; font-weight:600; color:#efdab5; margin-bottom:26px; }
 .home-hero-eyebrow > span { width:27px; height:1px; background:#d4ae6e; }
 .home-hero-copy h1 { font-size:clamp(42px,4.3vw,65px); line-height:1.06; letter-spacing:-.035em; font-weight:600; max-width:610px; }
 .home-hero-copy h1 > span { color:#e7c994; }
@@ -151,7 +151,7 @@ h1, h2, h3, h4, h5, h6 {
   .home-hero-inner { grid-template-columns:1fr; gap:22px; padding:26px 20px 28px; min-height:0; }
   .home-hero-copy h1 { max-width:580px; font-size:36px; }
   [dir=rtl] .home-hero-copy h1 { font-size:32px; line-height:1.35; }
-  .home-hero-eyebrow { margin-bottom:12px; font-size:10px; }
+  .home-hero-eyebrow { margin-bottom:12px; font-size:12px; }
   .home-hero-description, .home-hero-call, .home-hero-carousel, .home-hero-bottom { display:none; }
   .hero-booking { max-width:560px; width:100%; padding:22px; }
   .hero-booking-heading { display:none; }

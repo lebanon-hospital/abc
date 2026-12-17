@@ -27,7 +27,19 @@ export type GeneralSettings = {
   blogPromo: { image: string; eyebrow: L; title: L }
 }
 
+export type HeroSettings = {
+  eyebrow: L
+  title: L
+  titleAccent: L
+  description: L
+  cta: L
+  booking: { title: L; intro: L; submit: L; note: L }
+  tagline: L
+  location: L
+}
+
 export type HomeSettings = {
+  hero: HeroSettings
   about: Heading & { visible: boolean; body: L; marks: HighlightItem[]; image: string; badge: L }
   departments: Heading & { visible: boolean; count: number }
   doctors: Heading & { visible: boolean; count: number }

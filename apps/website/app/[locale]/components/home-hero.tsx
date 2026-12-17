@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Phone, CheckCircle2 } from 'lucide-react'
 import { site } from '@/lib/site'
 import type { Locale } from '@/lib/i18n'
+import { fallbackHero, type HeroSettings } from '@/lib/site-settings'
 import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from './ui/sheet'
 import { PaymentFields } from './ui/payment-fields'
@@ -26,8 +27,12 @@ type DeptOption = { slug: string; name: string }
 type DoctorOption = { slug: string; name: string; departmentSlug: string | null; departmentSlugs?: string[] }
 export type HeroSlide = { titleAr: string; titleEn: string; desktopUrl: string; mobileUrl: string | null }
 
-export function HomeHero({ locale, departments = [], doctors = [], slides = [] }: { locale: Locale; departments?: DeptOption[]; doctors?: DoctorOption[]; slides?: HeroSlide[] }) {
+export function HomeHero({ locale, content, departments = [], doctors = [], slides = [] }: { locale: Locale; content: HeroSettings; departments?: DeptOption[]; doctors?: DoctorOption[]; slides?: HeroSlide[] }) {
   const ar = locale === 'ar'
+  // Dashboard text (Home Page → Hero). Blank optional lines are hidden; the heading and submit button always need a label.
+  const heading = content.title[locale] || content.titleAccent[locale] ? content : fallbackHero
+  const submitLabel = content.booking.submit[locale] || fallbackHero.booking.submit[locale]
+  const bookingNote = content.booking.note[locale]
   const items = slides.length > 0
     ? slides.map((s) => ({ src: s.desktopUrl, mobileSrc: s.mobileUrl ?? '', alt: ar ? s.titleAr : s.titleEn }))
     : defaultSlides.map((src) => ({ src, mobileSrc: '', alt: '' }))
@@ -144,10 +149,10 @@ export function HomeHero({ locale, departments = [], doctors = [], slides = [] }
       <div className="home-hero-shade" />
       <div className="home-hero-inner">
         <div className="home-hero-copy">
-          <p className="home-hero-eyebrow"><span />{ar ? 'مستشفى ABC · المهندسين' : 'ABC HOSPITAL · MOHANDESEEN'}</p>
-          <h1 id="home-hero-heading">{ar ? 'صحتك أولاً.' : 'Your health.'}<br /><span>{ar ? 'ورعايتك اهتمامنا.' : 'Our personal commitment.'}</span></h1>
-          <p className="home-hero-description">{ar ? 'رعاية تبدأ بالاستماع إليك. اختر التخصص المناسب، ودعنا نساعدك في الخطوة التالية للاطمئنان على صحتك.' : 'Care that starts with listening. Find the right specialty, and let us help you take the next step toward feeling better.'}</p>
-          <BookingButton locale={locale} className="home-hero-call"><span>{ar ? 'احجز موعد' : 'Book an appointment'}</span><ArrowUpRight size={20} className="rtl:-rotate-90" /></BookingButton>
+          {content.eyebrow[locale] && <p className="home-hero-eyebrow"><span />{content.eyebrow[locale]}</p>}
+          <h1 id="home-hero-heading">{heading.title[locale]}{heading.title[locale] && heading.titleAccent[locale] && <br />}{heading.titleAccent[locale] && <span>{heading.titleAccent[locale]}</span>}</h1>
+          {content.description[locale] && <p className="home-hero-description">{content.description[locale]}</p>}
+          {content.cta[locale] && <BookingButton locale={locale} className="home-hero-call"><span>{content.cta[locale]}</span><ArrowUpRight size={20} className="rtl:-rotate-90" /></BookingButton>}
           <div className="home-hero-carousel" role="group" aria-label={ar ? 'صور الخلفية' : 'Background slideshow'}>
             <span className="home-hero-slide-number" aria-live="off">0{current + 1}<span> / {String(items.length).padStart(2, '0')}</span></span>
             <div className="home-hero-dots">{items.map((_, index) => <button type="button" key={index} onClick={() => selectSlide(index)} aria-label={ar ? `عرض الصورة ${index + 1}` : `Show image ${index + 1}`} aria-pressed={current === index}><span className={current === index ? 'is-active' : ''} /></button>)}</div>
@@ -157,8 +162,8 @@ export function HomeHero({ locale, departments = [], doctors = [], slides = [] }
         </div>
 
         <div className="hero-booking" onFocusCapture={() => setPaused(true)}>
-          <h2>{ar ? 'احجز بسهولة' : 'Book with ease.'}</h2>
-          <p className="hero-booking-intro">{ar ? 'اترك بياناتك وسنتواصل معك لتأكيد الموعد.' : 'Leave your details. We’ll call to confirm your appointment.'}</p>
+          {content.booking.title[locale] && <h2>{content.booking.title[locale]}</h2>}
+          {content.booking.intro[locale] && <p className="hero-booking-intro">{content.booking.intro[locale]}</p>}
           <form onSubmit={(event) => submit(event)} className="hero-booking-form">
             <div className="hero-booking-fields">
               <fieldset className="hero-desktop-options" disabled={mobile}>{bookingOptions(false)}</fieldset>
@@ -167,8 +172,8 @@ export function HomeHero({ locale, departments = [], doctors = [], slides = [] }
               <fieldset className="hero-desktop-options" disabled={mobile}><PaymentFields locale={locale} paymentType={paymentType} insuranceCompany={insuranceCompany} onPaymentChange={setPaymentType} onCompanyChange={setInsuranceCompany} /></fieldset>
             </div>
             {mobile && <DraftStatus state={draft.state} locale={locale} />}
-            <button className="hero-booking-submit" type="submit" disabled={submitting}>{submitting ? (ar ? 'جارٍ الإرسال…' : 'Sending…') : (ar ? 'احجز بسهولة' : 'Book with ease')}<ArrowUpRight size={19} className="rtl:-rotate-90" /></button>
-            <p className="hero-booking-note hero-desktop-note">{ar ? 'الموعد يتم تأكيده باتصال من فريقنا.' : 'Your appointment is confirmed by a call from our team.'}</p>
+            <button className="hero-booking-submit" type="submit" disabled={submitting}>{submitting ? (ar ? 'جارٍ الإرسال…' : 'Sending…') : submitLabel}<ArrowUpRight size={19} className="rtl:-rotate-90" /></button>
+            {bookingNote && <p className="hero-booking-note hero-desktop-note">{bookingNote}</p>}
             <p className="hero-booking-terms hero-mobile-terms"><Link href={`/${locale}/terms`}>{ar ? 'تطبق الشروط والأحكام' : 'Terms and conditions apply'}</Link></p>
             {sent && <div className="hero-booking-feedback" role="status"><CheckCircle2 size={19} /><span>{ar ? 'تم استلام طلبك — سيتواصل معك فريقنا لتأكيد الموعد.' : 'Request received — our team will call you to confirm.'}</span></div>}
             {serverError && <div className="hero-booking-feedback" role="alert"><span>{ar ? 'حدث خطأ — حاول مرة أخرى.' : 'Something went wrong — please try again.'}</span></div>}
@@ -185,12 +190,12 @@ export function HomeHero({ locale, departments = [], doctors = [], slides = [] }
             <div className="hero-booking-fields booking-sheet-fields">{mobile && bookingOptions(true, 'sheet')}</div>
             {serverError && <p role="alert" className="mt-4 text-sm text-destructive">{ar ? 'حدث خطأ — حاول مرة أخرى.' : 'Something went wrong — please try again.'}</p>}
             <button type="submit" className="hero-booking-submit" disabled={submitting || (paymentType === 'insurance' && !insuranceCompany.trim())}>{submitting ? (ar ? 'جارٍ الإرسال…' : 'Sending…') : (ar ? 'تأكيد الموعد' : 'Confirm appointment')}<ArrowUpRight size={19} className="rtl:-rotate-90" /></button>
-            <p className="hero-booking-note">{ar ? 'الموعد يتم تأكيده باتصال من فريقنا.' : 'Your appointment is confirmed by a call from our team.'}</p>
+            {bookingNote && <p className="hero-booking-note">{bookingNote}</p>}
             <p className="hero-booking-terms"><Link href={`/${locale}/terms`}>{ar ? 'تطبق الشروط والأحكام' : 'Terms and conditions apply'}</Link></p>
           </form>
         </SheetContent>
       </Sheet>
-      <div className="home-hero-bottom"><span>{ar ? 'رعاية أقرب إليك' : 'CARE, CLOSER TO YOU'}</span><span>{ar ? 'المهندسين، الجيزة' : 'MOHANDESEEN, GIZA'}</span></div>
+      <div className="home-hero-bottom"><span>{content.tagline[locale]}</span><span>{content.location[locale]}</span></div>
     </section>
   )
 }
