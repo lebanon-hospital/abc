@@ -104,7 +104,7 @@ h1, h2, h3, h4, h5, h6 {
 .home-hero-shade { background: linear-gradient(90deg, rgba(15,30,27,.9), rgba(18,32,29,.69) 47%, rgba(18,32,29,.32)), linear-gradient(0deg,rgba(13,25,23,.7),transparent 50%); }
 [dir=rtl] .home-hero-shade { background: linear-gradient(270deg, rgba(15,30,27,.9), rgba(18,32,29,.69) 47%, rgba(18,32,29,.32)), linear-gradient(0deg,rgba(13,25,23,.7),transparent 50%); }
 .home-hero-inner { max-width: 1280px; margin: auto; padding: 76px 32px 62px; min-height: 660px; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 80px; }
-.home-hero-eyebrow { display:flex; align-items:center; gap:14px; font-size:17px; line-height:1.25; letter-spacing:.14em; font-weight:700; color:#f6e3bd; text-shadow:0 1px 1px rgba(0,0,0,.35), 0 0 4px rgba(0,0,0,.15); margin-bottom:16px; }
+.home-hero-eyebrow { display:flex; align-items:center; gap:16px; font-size:21px; line-height:1.25; letter-spacing:.14em; font-weight:700; color:#f6e3bd; text-shadow:0 1px 1px rgba(0,0,0,.35), 0 0 4px rgba(0,0,0,.15); margin-bottom:16px; }
 /* Light sweep across the hospital name. Text is gradient-clipped, so the dark glow moves from text-shadow (which would show through the transparent fill) to drop-shadow. */
 @supports ((-webkit-background-clip:text) or (background-clip:text)) {
   .home-hero-eyebrow { background:linear-gradient(110deg,#f0d59f 40%,#fffaf0 50%,#f0d59f 60%) 100% 0 / 250% 100% no-repeat; -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; text-shadow:none; filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(0 0 4px rgba(0,0,0,.15)); animation:hero-eyebrow-shine 5s ease-in-out 1s infinite; }
@@ -112,8 +112,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 @keyframes hero-eyebrow-shine { 0% { background-position:100% 0; } 55%,100% { background-position:0 0; } }
 @media (prefers-reduced-motion:reduce) { .home-hero-eyebrow { animation:none; } }
-.home-hero-eyebrow > span { flex:none; width:36px; height:2px; background:#d4ae6e; }
-[dir=rtl] .home-hero-eyebrow { font-size:19px; }
+.home-hero-eyebrow > span { flex:none; width:20px; height:2px; background:#d4ae6e; }
+[dir=rtl] .home-hero-eyebrow { font-size:24px; }
 .home-hero-copy h1 { font-size:clamp(42px,4.3vw,65px); line-height:1.06; letter-spacing:-.035em; font-weight:600; max-width:610px; }
 .home-hero-copy h1 > span { color:#e7c994; }
 .home-hero-description { max-width:430px; color:#e1e6e3; font-size:18px; line-height:1.7; margin-top:25px; }
@@ -122,8 +122,6 @@ h1, h2, h3, h4, h5, h6 {
 .home-hero-call small { display:block; color:#d3dad6; font-size:12px; }
 .home-hero-call strong { display:block; font-size:23px; letter-spacing:.06em; line-height:1.15; }
 .home-hero-carousel { display:flex; align-items:center; gap:9px; margin-top:46px; direction:ltr; width:fit-content; }
-.home-hero-slide-number { font-size:15px; font-variant-numeric:tabular-nums; margin-right:12px; }
-.home-hero-slide-number > span { color:#b3bfba; font-size:12px; }
 .home-hero-dots { display:flex; align-items:center; margin-right:14px; }
 .home-hero-dots button { width:29px; height:44px; display:grid; place-items:center; }
 .home-hero-dots button span { width:17px; height:3px; background:#ffffff45; transition:background .2s; }
@@ -499,18 +497,20 @@ a.hospital-specialty:hover { text-decoration:underline; }
 @media(prefers-reduced-motion:reduce) { .post-cover img { transition:none; } .post-card:hover .post-cover img { transform:none; } }
 
 /* News rows — compact date-forward cards, distinct from article cards */
-.news-list { display: grid; gap: 14px; }
-.news-card { display: flex; align-items: center; gap: 22px; border: 1px solid #e8dece; border-radius: 7px; background: white; padding: 20px 22px; transition: border-color .2s, box-shadow .2s; }
+.news-list { display: grid; gap: 18px; }
+.news-card { display: flex; align-items: center; gap: 28px; border: 1px solid #e8dece; border-radius: 7px; background: white; padding: 28px 30px; transition: border-color .2s, box-shadow .2s; }
 .news-card:hover { border-color: #d4ae6e; box-shadow: 0 10px 26px #8a6c3310; }
-.news-card-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; shrink: 0; border-radius: 7px; background: linear-gradient(135deg, #f6ecdc, #ead2a6); color: #8a6c33; padding: 6px; text-align: center; }
+.news-card-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 72px; height: 72px; flex-shrink: 0; border-radius: 7px; background: linear-gradient(135deg, #f6ecdc, #ead2a6); color: #8a6c33; padding: 6px; text-align: center; }
 .news-card-date strong { font-size: 22px; line-height: 1.1; }
 .news-card-date span { font-size: 11px; font-weight: 700; }
 .news-card-copy { flex: 1; min-width: 0; }
+.news-card-copy .post-kicker { margin-bottom: 8px; }
 .news-card-copy h3 { font-size: 19px; line-height: 1.55; font-weight: 700; overflow-wrap: anywhere; }
-.news-card-copy .post-excerpt { margin-top: 6px; -webkit-line-clamp: 2; }
-.news-card-arrow { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; color: #8a6c33; border: 1px solid #eadfc8; transition: background .2s, color .2s; shrink: 0; }
+.news-card-copy .post-excerpt { margin-top: 10px; -webkit-line-clamp: 2; }
+.news-card-arrow { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; color: #8a6c33; border: 1px solid #eadfc8; transition: background .2s, color .2s; flex-shrink: 0; }
 .news-card:hover .news-card-arrow { background: #8a6c33; color: white; border-color: #8a6c33; }
-.latest-news { padding-top: 0; }
+.latest-news { padding-top: 20px; padding-bottom: 72px; }
+.latest-news .hospital-section-title { margin-bottom: 32px; }
 
 
 /* Blog category filter chips */
@@ -520,8 +520,11 @@ a.hospital-specialty:hover { text-decoration:underline; }
 .post-category-chips a[aria-current=page] { background: #8a6c33; border-color: #8a6c33; color: white; }
 
 @media(max-width:540px) {
-  .news-card { flex-wrap: wrap; gap: 14px; }
-  .news-card-copy { flex-basis: calc(100% - 86px); }
+  .news-card { flex-wrap: wrap; gap: 18px; padding: 22px 20px; }
+  .news-card-date { width: 64px; height: 64px; }
+  .news-card-copy { flex-basis: calc(100% - 82px); }
+  .latest-news { padding-top: 12px; padding-bottom: 48px; }
+  .latest-news .hospital-section-title { margin-bottom: 24px; }
 }
 
 /* Blog layout: main column + sidebar */
@@ -700,7 +703,7 @@ main section:nth-of-type(2n):not(section section):not(.home-hero) {
   .home-hero { overflow:visible; z-index:1; }
   .home-hero-inner { padding-top:24px; padding-bottom:0; gap:42px; }
   .home-hero-eyebrow { font-size:18px; font-weight:800; gap:10px; letter-spacing:.1em; line-height:1.3; margin-bottom:10px; }
-  .home-hero-eyebrow > span { width:24px; }
+  .home-hero-eyebrow > span { width:14px; }
   [dir=rtl] .home-hero-eyebrow { font-size:21px; letter-spacing:0; -webkit-text-stroke:.3px rgba(240,213,159,.45); }
   .home-hero .hero-booking { position:relative; margin-bottom:-88px; justify-self:center; box-shadow:0 18px 40px #182a2426; }
   .home-hero + .home-about { padding-top:132px; }

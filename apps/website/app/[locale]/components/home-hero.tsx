@@ -154,7 +154,6 @@ export function HomeHero({ locale, content, departments = [], doctors = [], slid
           {content.description[locale] && <p className="home-hero-description">{content.description[locale]}</p>}
           {content.cta[locale] && <BookingButton locale={locale} className="home-hero-call"><span>{content.cta[locale]}</span><ArrowUpRight size={20} className="rtl:-rotate-90" /></BookingButton>}
           <div className="home-hero-carousel" role="group" aria-label={ar ? 'صور الخلفية' : 'Background slideshow'}>
-            <span className="home-hero-slide-number" aria-live="off">0{current + 1}<span> / {String(items.length).padStart(2, '0')}</span></span>
             <div className="home-hero-dots">{items.map((_, index) => <button type="button" key={index} onClick={() => selectSlide(index)} aria-label={ar ? `عرض الصورة ${index + 1}` : `Show image ${index + 1}`} aria-pressed={current === index}><span className={current === index ? 'is-active' : ''} /></button>)}</div>
             <button type="button" className="home-hero-control" onClick={() => selectSlide(active - 1)} aria-label={ar ? 'الصورة السابقة' : 'Previous image'}><ChevronLeft size={17} /></button>
             <button type="button" className="home-hero-control" onClick={() => selectSlide(active + 1)} aria-label={ar ? 'الصورة التالية' : 'Next image'}><ChevronRight size={17} /></button>
