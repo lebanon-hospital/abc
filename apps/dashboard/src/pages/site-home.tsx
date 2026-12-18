@@ -52,8 +52,6 @@ export function SiteHomePage() {
               <BilingualField label={t('siteHome.heroSubmit')} hint={t('siteHome.heroSubmitHint')} value={d.hero.booking.submit} onChange={(submit) => s.patchIn('hero', { booking: { ...d.hero.booking, submit } })} />
               <BilingualField label={t('siteHome.heroNote')} hint={t('siteHome.heroNoteHint')} value={d.hero.booking.note} onChange={(note) => s.patchIn('hero', { booking: { ...d.hero.booking, note } })} />
             </div>
-            <BilingualField label={t('siteHome.heroTagline')} hint={t('siteHome.heroDesktopOnly')} value={d.hero.tagline} onChange={(tagline) => s.patchIn('hero', { tagline })} />
-            <BilingualField label={t('siteHome.heroLocation')} hint={t('siteHome.heroDesktopOnly')} value={d.hero.location} onChange={(location) => s.patchIn('hero', { location })} />
           </EditorSection>
 
           <EditorSection

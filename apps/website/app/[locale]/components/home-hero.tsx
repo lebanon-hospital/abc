@@ -195,7 +195,6 @@ export function HomeHero({ locale, content, departments = [], doctors = [], slid
           </form>
         </SheetContent>
       </Sheet>
-      <div className="home-hero-bottom"><span>{content.tagline[locale]}</span><span>{content.location[locale]}</span></div>
     </section>
   )
 }
